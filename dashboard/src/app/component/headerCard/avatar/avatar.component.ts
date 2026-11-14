@@ -4,6 +4,7 @@ import { TecCard } from '../../../models/client';
 import { map, first } from 'rxjs';
 import { CardService } from '../../../services/card.service';
 import { provideHttpClient } from '@angular/common/http';
+import { environment } from '../../../../environments/environment';
 
 @Component({
   selector: 'app-avatar',
@@ -28,7 +29,7 @@ export class AvatarComponent implements OnInit {
     //   (component: any) => component.type === 'avatar'
     // );
 
-    this.src = `https://api.tecprendimiento.com/uploads/${this.avatar[2].firtsName}_${this.avatar[3].lastName}.jpg`;
+    this.src = `${environment.apiUrl}uploads/${this.avatar[2].firtsName}_${this.avatar[3].lastName}.jpg`;
     // this.src = `http://api.tecprendimiento.com/uploads/${this.PropertyClient.firtsName}_${this.PropertyClient.lastName}.jpg`;
 
     this.forma = this.clientCard.avatarStyle;

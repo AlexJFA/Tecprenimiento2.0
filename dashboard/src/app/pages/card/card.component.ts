@@ -57,6 +57,8 @@ export class CardModel1Component implements OnInit {
   public propertyClientFilter: any = [];
   public img?: any;
   public userName?: string;
+  /** Mensaje para el usuario cuando la tarjeta no se puede mostrar. */
+  public errorMessage?: string;
 
   // ngOnInit(): void {
   //   // trae el card del usuario con el idCard que nos trae por parametro desde el componentes clientes
@@ -88,35 +90,62 @@ export class CardModel1Component implements OnInit {
   // }
 
   ngOnInit(): void {
-    let idCard = '';
     this.userName = this.activateRouter.snapshot.params['userName'];
 
-    if (this.userName) {
-      this.ClientsService.getOneClient(this.userName || '').subscribe(
-        (data) => {
-          // trae el usuario y sus propiedades desde el bakend
-          this.PropertyClient = data;
-          //setea el idCard
-          idCard = data.idCard;
-
-          // trae el card del usuario con el idCard que pasamos por parametro
-          this.CardService.getOneClientCard(idCard).subscribe((data) => {
-            this.clientCard = data;
-
-            // recorre el objeto con todas sus propiedades
-            Object.keys(this.PropertyClient).map((key) => {
-              const value = this.PropertyClient[key];
-              // console.log(`Key: ${key}, Value: ${value}`);
-
-              // filtrar los valores vacios hace push del objeto con todas sus propiedades ya filtradas al array propertyClientFilter
-              if (value !== '') {
-                // propertyClientFilter.push({ ...propertyClientFilter, [key]: value });
-                this.propertyClientFilter.push({ [key]: value });
-              }
-            });
-          });
-        }
-      );
+    if (!this.userName) {
+      this.errorMessage =
+        'No se indicó el userName del cliente para mostrar su tarjeta.';
+      return;
     }
+
+    this.ClientsService.getOneClient(this.userName).subscribe({
+      next: (data) => {
+        // datos del cliente (se muestran aunque todavía no tenga tarjeta)
+        this.PropertyClient = data;
+        this.propertyClientFilter = this.buildPropertyClientFilter(data);
+
+        if (!data?.idCard) {
+          this.errorMessage =
+            'Este cliente todavía no tiene una tarjeta asignada. Asígnale una desde el panel de clientes.';
+          return;
+        }
+
+        // trae el diseño de la tarjeta usando el idCard del cliente
+        this.CardService.getOneClientCard(`${data.idCard}`).subscribe({
+          next: (card) => {
+            this.clientCard = card;
+          },
+          error: () => {
+            this.errorMessage =
+              'No se pudo cargar el diseño de la tarjeta del cliente.';
+          },
+        });
+      },
+      error: () => {
+        this.errorMessage = `No existe un cliente con el userName "${this.userName}".`;
+      },
+    });
+  }
+
+  /**
+   * Convierte las propiedades del cliente en el arreglo que consumen los
+   * componentes de la tarjeta (avatar, título, botones...).
+   *
+   * @param client - Cliente recibido del API.
+   * @returns Arreglo de objetos `{ [propiedad]: valor }`.
+   */
+  private buildPropertyClientFilter(client: any): any[] {
+    const properties: any[] = [];
+
+    Object.keys(client || {}).forEach((key) => {
+      const value = client[key];
+
+      // se mantiene el filtro original: solo se descartan las cadenas vacías
+      if (value !== '') {
+        properties.push({ [key]: value });
+      }
+    });
+
+    return properties;
   }
 }

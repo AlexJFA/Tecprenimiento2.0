@@ -2,6 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { map, Observable } from 'rxjs';
 import { Client } from '../models/client';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
@@ -11,9 +12,8 @@ import { Client } from '../models/client';
  */
 export class AuthenticationService {
   // the URL for the authentication endpoint
-  // public url = 'http://localhost:3000/authentication';
-  public url = 'https://api.tecprendimiento.com/authentication';
-  public urlCreate = 'https://api.tecprendimiento.com/register';
+  public url = `${environment.apiUrl}authentication`;
+  public urlCreate = `${environment.apiUrl}register`;
 
   // inject the HttpClient service
   public Http: HttpClient = inject(HttpClient);

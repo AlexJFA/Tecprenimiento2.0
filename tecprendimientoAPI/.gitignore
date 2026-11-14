@@ -7,6 +7,9 @@ node_modules/
 # Ignora el directorio de la caché
 .cache/
 
+# Ignora las imágenes subidas en local (en el contenedor se monta data/uploads)
+src/uploads/
+
 # Ignora los archivos de compilación
 build/
 

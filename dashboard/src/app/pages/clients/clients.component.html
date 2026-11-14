@@ -150,13 +150,25 @@ Example usage:
         >
           <div class="form-group col-12 col-sm-6">
             <label for="idCardAddClient"><b>idCard</b> </label>
-            <input
+            <select
               formControlName="idCard"
-              type="text"
               class="form-control"
               id="idCardAddClient"
-              placeholder="idCard"
-            />
+            >
+              <option [ngValue]="null">Sin tarjeta</option>
+              @for (card of cards; track card.cardId) {
+              <option [ngValue]="card.cardId">
+                Tarjeta {{ card.cardId }} — {{ card.fontFamily }} ({{
+                  card.backgroundColor
+                }})
+              </option>
+              }
+            </select>
+            @if (cards.length === 0) {
+            <small class="text-muted">
+              No hay tarjetas creadas. Crea una en la sección <b>Tarjetas</b>.
+            </small>
+            }
           </div>
 
           <div class="form-group col-12 col-sm-6">
@@ -251,7 +263,6 @@ Example usage:
               class="form-control form-control-file"
               id="photoAddClient"
               (change)="onFileSelect($event)"
-              required
             />
           </div>
 
@@ -373,11 +384,10 @@ Example usage:
               Cerrar
             </button>
             <button
-              type="submit"
+              type="button"
               class="btn btn-primary"
               [disabled]="!createForm.valid"
               (click)="create()"
-              data-bs-dismiss="modal"
             >
               Guardar
             </button>
@@ -426,13 +436,21 @@ Example usage:
 
           <div class="form-group col-12 col-sm-6">
             <label for="idCard"><b>idCard</b> </label>
-            <input
-              formControlName="idCard"
-              type="text"
-              class="form-control"
-              id="idCard"
-              placeholder="idCard"
-            />
+            <select formControlName="idCard" class="form-control" id="idCard">
+              <option [ngValue]="null">Sin tarjeta</option>
+              @for (card of cards; track card.cardId) {
+              <option [ngValue]="card.cardId">
+                Tarjeta {{ card.cardId }} — {{ card.fontFamily }} ({{
+                  card.backgroundColor
+                }})
+              </option>
+              }
+            </select>
+            @if (cards.length === 0) {
+            <small class="text-muted">
+              No hay tarjetas creadas. Crea una en la sección <b>Tarjetas</b>.
+            </small>
+            }
           </div>
 
           <div class="form-group col-12 col-sm-6">

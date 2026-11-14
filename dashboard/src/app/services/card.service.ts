@@ -1,14 +1,15 @@
 import { inject, Injectable } from '@angular/core';
 import { Client, TecCard } from '../models/client';
 import { Observable } from 'rxjs';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { ClientsService } from './clients.service';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
 })
 export class CardService {
-  private _url: string = 'https://api.tecprendimiento.com/';
+  private _url: string = environment.apiUrl;
 
   // inject HttpClient here
   public _http = inject(HttpClient);
@@ -38,6 +39,51 @@ export class CardService {
 
       //retorna la carta del cliente que treamos pasando el id  por parametro
     return this._http.get<TecCard>(`${this._url}listCards/${id}`);
+  }
+
+  /**
+   * Creates a new card on the server.
+   *
+   * @param card - The card data to create.
+   * @return {Observable<TecCard>} An Observable that emits the created card.
+   */
+  createCard(card: Partial<TecCard>): Observable<TecCard> {
+    const headers = new HttpHeaders({
+      authorization: `${localStorage.getItem('tokenAdmin')}`,
+    });
+
+    return this._http.post<TecCard>(`${this._url}newCard`, card, { headers });
+  }
+
+  /**
+   * Updates an existing card on the server.
+   *
+   * @param id - The id of the card to update.
+   * @param card - The card fields to update.
+   * @return {Observable<TecCard>} An Observable that emits the updated card.
+   */
+  updateCard(id: number | string, card: Partial<TecCard>): Observable<TecCard> {
+    const headers = new HttpHeaders({
+      authorization: `${localStorage.getItem('tokenAdmin')}`,
+    });
+
+    return this._http.patch<TecCard>(`${this._url}updateCard/${id}`, card, {
+      headers,
+    });
+  }
+
+  /**
+   * Deletes a card on the server.
+   *
+   * @param id - The id of the card to delete.
+   * @return {Observable<any>} An Observable that emits the API response.
+   */
+  deleteCard(id: number | string): Observable<any> {
+    const headers = new HttpHeaders({
+      authorization: `${localStorage.getItem('tokenAdmin')}`,
+    });
+
+    return this._http.delete(`${this._url}deleteCard/${id}`, { headers });
   }
 
   // getClientCard(id: string): TecCard {

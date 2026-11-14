@@ -2,6 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Client, TecCard, TecComponent } from '../models/client';
 import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
@@ -11,9 +12,7 @@ export class ClientsService {
   public http = inject(HttpClient);
 
   // the URL for the client endpoint
-
-  // private _url: string = 'http://localhost:3000/';
-  private _url: string = 'https://api.tecprendimiento.com/';
+  private _url: string = environment.apiUrl;
 
   // get the token from local storage
   public token = localStorage.getItem('tokenAdmin');

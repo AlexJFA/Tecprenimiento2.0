@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { ClientsComponent } from './pages/clients/clients.component';
 import { HomeComponent } from './pages/home/home.component';
+import { CardsComponent } from './pages/cards/cards.component';
 import { loginGuard } from './Guards/login.guard';
 import {CardModel1Component} from './pages/card/card.component';
 
@@ -14,6 +15,12 @@ export const routes: Routes = [
     path: 'clients',
     title: 'Clients',
     component: ClientsComponent,
+    canActivate: [loginGuard],
+  },
+  {
+    path: 'cards',
+    title: 'Tarjetas',
+    component: CardsComponent,
     canActivate: [loginGuard],
   },
   {

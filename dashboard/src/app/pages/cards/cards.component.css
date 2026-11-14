@@ -1,0 +1,59 @@
+.title {
+  font-size: 1.7rem;
+  font-weight: bold;
+  text-align: center;
+  color: darkslategray;
+}
+
+.table td {
+  white-space: nowrap;
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.btn {
+  background-color: var(--blue);
+  width: auto;
+  height: 10%;
+  font-size: large;
+}
+
+.color-swatch {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  margin-right: 0.4rem;
+  border: 1px solid #999;
+  border-radius: 3px;
+  vertical-align: text-bottom;
+}
+
+.formContainer label {
+  color: var(--blue);
+}
+
+.form-group {
+  margin: 0.7rem 0;
+}
+
+.form-control {
+  height: 3.5rem;
+}
+
+.modal-footer .btn {
+  width: 30%;
+  height: 3rem;
+  text-align: center;
+}
+
+.btn-danger {
+  background-color: #dc3545;
+}
+
+.avatar-preview {
+  width: 4rem;
+  height: 4rem;
+  background-color: #cfd8dc;
+  border: 2px solid #ffffff;
+}

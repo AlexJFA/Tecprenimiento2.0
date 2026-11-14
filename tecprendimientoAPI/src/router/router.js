@@ -9,6 +9,7 @@ const authentication = require("../controler-authentication/authentication.js");
 const validator = require("../validators/validatorToken.js");
 const validatorDataCrudCreate = require("../validators/validatorDataCrudCreate.js");
 const validatorDataCrudUpdate = require("../validators/validatorDataCrudUpdate.js");
+const validatorCardCreate = require("../validators/validatorCardCreate.js");
 const validatorAuth = require("../validators/validatorAuth.js");
 const path = require("path");
 
@@ -172,6 +173,45 @@ router.get("/listCards", controler.getAllcards);
  */
 
 router.get("/listCards/:id", controler.getOneCard);
+
+
+/**
+ * Route for creating a card.
+ * @name POST /newCard
+ * @function
+ * @memberof router
+ * @inner
+ * @param {object} req - The request object with the card data.
+ * @param {object} res - The response object with the created card.
+ * @returns {object} - The response object with the created card.
+ */
+router.post("/newCard", validator, validatorCardCreate, controler.createCard);
+
+
+/**
+ * Route for updating a card.
+ * @name PATCH /updateCard/:id
+ * @function
+ * @memberof router
+ * @inner
+ * @param {object} req - The request object with the card data.
+ * @param {object} res - The response object with the updated card.
+ * @returns {object} - The response object with the updated card.
+ */
+router.patch("/updateCard/:id", validator, validatorCardCreate, controler.updateCard);
+
+
+/**
+ * Route for deleting a card.
+ * @name DELETE /deleteCard/:id
+ * @function
+ * @memberof router
+ * @inner
+ * @param {object} req - The request object with the card id.
+ * @param {object} res - The response object with the result.
+ * @returns {object} - The response object confirming the deletion.
+ */
+router.delete("/deleteCard/:id", validator, controler.deleteCard);
 
 
 

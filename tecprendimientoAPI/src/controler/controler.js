@@ -6,6 +6,31 @@ const modelCards = require("../model/modelCards.js");
 const modelComponent = require("../model/modelComponent.js");
 const cli = require("nodemon/lib/cli/index.js");
 
+/**
+ * Convierte cadenas vacias en null para los campos opcionales del cliente.
+ * Evita chocar con restricciones UNIQUE como la de `userName`.
+ *
+ * @param {*} value - Valor recibido en el body.
+ * @returns {*} El valor original o null si viene vacio.
+ */
+const parseOptional = (value) => {
+  if (value === undefined || value === null) {
+    return null;
+  }
+
+  if (typeof value === "string") {
+    const text = value.trim().toLowerCase();
+
+    // "null"/"undefined" llegan como texto desde versiones antiguas del
+    // dashboard que hacían FormData.append(clave, null)
+    if (text === "" || text === "null" || text === "undefined") {
+      return null;
+    }
+  }
+
+  return value;
+};
+
 // const users = controler.list;
 
 /**
@@ -61,10 +86,14 @@ const controler = {
    */
   async create(req, res) {
     const client = req.body;
-    // console.log(client);
-    const photo = req.files.photo;
+    // express-fileupload deja `req.files` en null si la petición no trae archivos
+    const photo = req.files?.photo;
     if (!photo) {
-      return res.status(400).json({ message: "Imagen requerida" });
+      return res.status(400).json({
+        title: "Error",
+        message: "Imagen requerida",
+        status: "error",
+      });
     }
 
     try {
@@ -75,31 +104,42 @@ const controler = {
         __dirname,
         `../uploads/${client.firtsName}_${client.lastName}.jpg`
       );
-      photo.mv(targetPath, (err) => {
-        if (err) {
-          // console.log(err);
-          return res.status(500).json({ message: "Error al subir la imagen" });
-        }
-      });
 
       const fontendPath = `https://api.tecprendimiento.com/uploads/${client.firtsName}_${client.lastName}.jpg`
 
+      // Primero se valida/crea el registro: si el nombre completo o el userName
+      // ya existen, Prisma falla antes de sobrescribir la imagen de otro cliente.
       const clientCreate = await modelClient.create(client, fontendPath);
 
-      if (clientCreate) {
-        return res.json({
-          title: "Exito",
-          message: `Usuario ${clientCreate.firtsName} creado con exito`,
-          status: "success",
-        });
+      try {
+        // `mv` devuelve una promesa si no se pasa callback: así un fallo al
+        // guardar la imagen entra en el catch.
+        await photo.mv(targetPath);
+      } catch (error) {
+        // revertir el registro para no dejar un cliente sin imagen
+        await modelClient.delete(clientCreate.userId);
+        throw error;
       }
+
+      return res.status(201).json({
+        title: "Exito",
+        message: `Usuario ${clientCreate.firtsName} creado con exito`,
+        status: "success",
+      });
     } catch (error) {
-      return res.json({
+      // P2002 = violación de una restricción UNIQUE (foto o userName)
+      const isDuplicate = error?.code === "P2002";
+
+      // El detalle técnico se queda en el log; al cliente solo le damos un
+      // mensaje útil y el código HTTP correcto.
+      console.error("[clientes] Error al crear cliente:", error);
+
+      return res.status(isDuplicate ? 409 : 500).json({
         title: "Error",
-        message:
-          "Error al crear usuario es posible que algunos de estos datos: correo, instagram, linkeding o telefono ya existan en la base de datos",
+        message: isDuplicate
+          ? "Ya existe un cliente con el mismo nombre completo o userName"
+          : "No se pudo crear el cliente",
         status: "error",
-        error: error,
       });
     }
   },
@@ -118,22 +158,28 @@ const controler = {
 
     const targetPath = { path: req.body.Photo };
 
+    const parsedIdCard = Number.parseInt(client.idCard, 10);
+    const idCard = Number.isNaN(parsedIdCard) ? null : parsedIdCard;
+
     const frontendPath = `https://api.tecprendimiento.com/uploads/${client.firtsName}_${client.lastName}.jpg`
 
     // si se llega una foto por la req  subela y reemplaza la antigua
-    if (req.files) {
+    if (req.files?.photoNew) {
       const photo = req.files.photoNew;
 	  targetPath.path = path.join(
        __dirname,
         //`https://api.tecprendimiento.com/uploads/${client.firtsName}_${client.lastName}.jpg`
        `../uploads/${client.firtsName}_${client.lastName}.jpg`
       );	
-      photo.mv(targetPath.path, (err) => {
-        if (err) {
-          // console.log(err);
-          return res.status(500).json({ message: "Error al subir la imagen" });
-        }
-      });
+      try {
+        await photo.mv(targetPath.path);
+      } catch (error) {
+        return res.status(500).json({
+          title: "Error",
+          message: "Error al subir la imagen",
+          status: "error",
+        });
+      }
     }
 
     try {
@@ -148,22 +194,22 @@ const controler = {
             // country: client.country,
             email: client.email,
             phone: client.phone,
-            instagram: client.instagram,
-            linkedin: client.linkedin,
-            website: client.website,
+            instagram: parseOptional(client.instagram),
+            linkedin: parseOptional(client.linkedin),
+            website: parseOptional(client.website),
             // photo: targetPath.path,
             photo: frontendPath,
-            description: client.description,
-            spotify: client.spotify,
-            facebook: client.facebook,
-            youtube: client.youtube,
-            x: client.x,
-            tiktok: client.tiktok,
-            twitch: client.twitch,
-            idCard: parseInt(client.idCard),
-            map: client.map,
-            myfile: client.myfile,
-            userName: client.userName,
+            description: parseOptional(client.description),
+            spotify: parseOptional(client.spotify),
+            facebook: parseOptional(client.facebook),
+            youtube: parseOptional(client.youtube),
+            x: parseOptional(client.x),
+            tiktok: parseOptional(client.tiktok),
+            twitch: parseOptional(client.twitch),
+            idCard: idCard,
+            map: parseOptional(client.map),
+            myfile: parseOptional(client.myfile),
+            userName: parseOptional(client.userName),
           },
         })
         .then((result) => {
@@ -262,6 +308,82 @@ const controler = {
       return res
         .status(500)
         .json({ message: "Error al listar el card", error: error.message });
+    }
+  },
+
+  async createCard(req, res) {
+    const card = req.body;
+
+    try {
+      const createdCard = await modelCards.createCard(card);
+
+      return res.status(201).json({
+        title: "Exito",
+        message: `Tarjeta ${createdCard.cardId} creada con exito`,
+        status: "success",
+        card: createdCard,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        title: "Error",
+        message: "No se pudo crear la tarjeta",
+        status: "error",
+        error: error.message,
+      });
+    }
+  },
+
+  async updateCard(req, res) {
+    const { id } = req.params;
+    const card = req.body;
+
+    try {
+      const updatedCard = await modelCards.updateCard(id, card);
+
+      return res.status(200).json({
+        title: "Exito",
+        message: `Tarjeta ${updatedCard.cardId} actualizada con exito`,
+        status: "success",
+        card: updatedCard,
+      });
+    } catch (error) {
+      const notFound = error?.code === "P2025";
+
+      console.error("[tarjetas] Error al actualizar tarjeta:", error);
+
+      return res.status(notFound ? 404 : 500).json({
+        title: "Error",
+        message: notFound
+          ? "La tarjeta no existe"
+          : "No se pudo actualizar la tarjeta",
+        status: "error",
+      });
+    }
+  },
+
+  async deleteCard(req, res) {
+    const { id } = req.params;
+
+    try {
+      const deletedCard = await modelCards.deleteCard(id);
+
+      return res.status(200).json({
+        title: "Exito",
+        message: `Tarjeta ${deletedCard.cardId} eliminada con exito`,
+        status: "success",
+      });
+    } catch (error) {
+      const notFound = error?.code === "P2025";
+
+      console.error("[tarjetas] Error al eliminar tarjeta:", error);
+
+      return res.status(notFound ? 404 : 500).json({
+        title: "Error",
+        message: notFound
+          ? "La tarjeta no existe"
+          : "No se pudo eliminar la tarjeta",
+        status: "error",
+      });
     }
   },
 

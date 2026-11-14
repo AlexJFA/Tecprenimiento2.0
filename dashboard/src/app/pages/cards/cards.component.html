@@ -1,0 +1,501 @@
+<app-navbar></app-navbar>
+
+<!--------------------------- section table for show cards --------------------------->
+
+<div class="row d-flex justify-content-evenly my-3">
+  <h2 class="col-12 col-sm-auto p-0 title">Tarjetas</h2>
+</div>
+
+<div class="mx-3 border border-primary-secondary">
+  <div class="table-responsive">
+    <table class="table table-light table-striped table-hover">
+      <thead>
+        <tr>
+          <th scope="col">
+            <button
+              type="button"
+              class="col btn btn-secondary text-center w-100"
+              data-bs-toggle="modal"
+              data-bs-target="#addCardModal"
+            >
+              Agregar
+            </button>
+          </th>
+          <th scope="col">cardId</th>
+          <th scope="col">backgroundColor</th>
+          <th scope="col">avatarStyle</th>
+          <th scope="col">fontFamily</th>
+          <th scope="col">colorTitle</th>
+          <th scope="col">colorDescription</th>
+          <th scope="col">fontSizeTitle</th>
+          <th scope="col">fontSizeDescription</th>
+          <th scope="col">colorFontButtons</th>
+          <th scope="col">colorButtons</th>
+          <th scope="col">hoverButtons</th>
+          <th scope="col">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (card of cards; track card.cardId) {
+        <tr>
+          <td></td>
+          <td>{{ card.cardId }}</td>
+          <td>
+            <span
+              class="color-swatch"
+              [style.background-color]="card.backgroundColor"
+            ></span>
+            {{ card.backgroundColor }}
+          </td>
+          <td>{{ card.avatarStyle }}</td>
+          <td>{{ card.fontFamily }}</td>
+          <td>{{ card.colorTitle }}</td>
+          <td>{{ card.colorDescription }}</td>
+          <td>{{ card.fontSizeTitle }}</td>
+          <td>{{ card.fontSizeDescription }}</td>
+          <td>{{ card.colorFontButtons }}</td>
+          <td>{{ card.colorButtons }}</td>
+          <td>{{ card.hoverButtons }}</td>
+          <td class="text-nowrap">
+            <button
+              type="button"
+              class="btn btn-primary me-1"
+              title="Editar tarjeta"
+              data-bs-toggle="modal"
+              data-bs-target="#updateCardModal"
+              (click)="getLocalOneCard($index)"
+            >
+              <i class="bi bi-pencil"></i>
+            </button>
+
+            <button
+              type="button"
+              class="btn btn-danger"
+              title="Eliminar tarjeta"
+              data-bs-toggle="modal"
+              data-bs-target="#deleteCardModal"
+              (click)="getIndex($index)"
+            >
+              <i class="bi bi-trash"></i>
+            </button>
+          </td>
+        </tr>
+        } @if (cards.length === 0) {
+        <tr>
+          <td colspan="13" class="text-center py-3">
+            No hay tarjetas creadas todavía. Crea una con el botón "Agregar"
+            para poder asignarla a un cliente.
+          </td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!---------------------- Modal add card ------------------>
+<div
+  class="modal fade"
+  id="addCardModal"
+  tabindex="-1"
+  aria-labelledby="addCardModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content p-4">
+      <button
+        type="button"
+        class="btn-close"
+        data-bs-dismiss="modal"
+        aria-label="Close"
+      ></button>
+      <div class="modal-body p-0">
+        <h5 class="modal-title mb-3" id="addCardModalLabel">Nueva tarjeta</h5>
+
+        <p class="text-muted small">
+          El <b>cardId</b> que se genera aquí es el valor que se selecciona en el
+          campo <b>idCard</b> del formulario de clientes.
+        </p>
+
+        <form
+          class="container row formContainer m-0 p-0 w-100"
+          [formGroup]="cardForm"
+        >
+          <div class="form-group col-12 col-sm-6">
+            <label for="backgroundColorCard"><b>backgroundColor</b></label>
+            <input
+              formControlName="backgroundColor"
+              type="text"
+              class="form-control"
+              id="backgroundColorCard"
+              placeholder="#1c3b4d"
+            />
+          </div>
+
+          <div class="form-group col-12 col-sm-6">
+            <label for="avatarStyleCard"><b>avatarStyle</b></label>
+            <input
+              formControlName="avatarStyle"
+              type="text"
+              class="form-control"
+              id="avatarStyleCard"
+              placeholder="rounded-5"
+            />
+          </div>
+
+          <div class="form-group col-12 col-sm-6">
+            <label for="fontFamilyCard"><b>fontFamily</b></label>
+            <input
+              formControlName="fontFamily"
+              type="text"
+              class="form-control"
+              id="fontFamilyCard"
+              placeholder="Arial"
+            />
+          </div>
+
+          <div class="form-group col-12 col-sm-6">
+            <label for="colorTitleCard"><b>colorTitle</b></label>
+            <input
+              formControlName="colorTitle"
+              type="text"
+              class="form-control"
+              id="colorTitleCard"
+              placeholder="white"
+            />
+          </div>
+
+          <div class="form-group col-12 col-sm-6">
+            <label for="colorDescriptionCard"><b>colorDescription</b></label>
+            <input
+              formControlName="colorDescription"
+              type="text"
+              class="form-control"
+              id="colorDescriptionCard"
+              placeholder="white"
+            />
+          </div>
+
+          <div class="form-group col-12 col-sm-6">
+            <label for="fontSizeTitleCard"><b>fontSizeTitle</b></label>
+            <input
+              formControlName="fontSizeTitle"
+              type="text"
+              class="form-control"
+              id="fontSizeTitleCard"
+              placeholder="1.7rem"
+            />
+          </div>
+
+          <div class="form-group col-12 col-sm-6">
+            <label for="fontSizeDescriptionCard"
+              ><b>fontSizeDescription</b></label
+            >
+            <input
+              formControlName="fontSizeDescription"
+              type="text"
+              class="form-control"
+              id="fontSizeDescriptionCard"
+              placeholder="1.2rem"
+            />
+          </div>
+
+          <div class="form-group col-12 col-sm-6">
+            <label for="colorFontButtonsCard"><b>colorFontButtons</b></label>
+            <input
+              formControlName="colorFontButtons"
+              type="text"
+              class="form-control"
+              id="colorFontButtonsCard"
+              placeholder="rgba(255, 255, 255, 0.929)"
+            />
+          </div>
+
+          <div class="form-group col-12 col-sm-6">
+            <label for="colorButtonsCard"><b>colorButtons</b></label>
+            <input
+              formControlName="colorButtons"
+              type="text"
+              class="form-control"
+              id="colorButtonsCard"
+              placeholder="#1c3b4d"
+            />
+          </div>
+
+          <div class="form-group col-12 col-sm-6">
+            <label for="hoverButtonsCard"><b>hoverButtons</b></label>
+            <input
+              formControlName="hoverButtons"
+              type="text"
+              class="form-control"
+              id="hoverButtonsCard"
+              placeholder="hover"
+            />
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          Cancelar
+        </button>
+        <button
+          type="submit"
+          class="btn"
+          [disabled]="!cardForm.valid"
+          (click)="create()"
+          data-bs-dismiss="modal"
+        >
+          Guardar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!---------------------- Modal update card ------------------>
+<div
+  class="modal fade"
+  id="updateCardModal"
+  tabindex="-1"
+  aria-labelledby="updateCardModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content p-4">
+      <button
+        type="button"
+        class="btn-close"
+        data-bs-dismiss="modal"
+        aria-label="Close"
+      ></button>
+      <div class="modal-body p-0">
+        <h5 class="modal-title mb-3" id="updateCardModalLabel">
+          Editar tarjeta {{ cardToUpdate?.cardId }}
+        </h5>
+
+        <p class="text-muted small">
+          Cambia los colores, la fuente o la forma del avatar. Los clientes que
+          usan esta tarjeta verán los cambios en su enlace.
+        </p>
+
+        <!-- vista previa rápida -->
+        <div
+          class="border rounded p-3 mb-3"
+          [style.background-color]="updateForm.get('backgroundColor')?.value"
+          [style.font-family]="updateForm.get('fontFamily')?.value"
+        >
+          <div
+            class="avatar-preview mx-auto mb-2"
+            [class]="updateForm.get('avatarStyle')?.value"
+          ></div>
+          <p
+            class="mb-1 fw-bold text-center"
+            [style.color]="updateForm.get('colorTitle')?.value"
+            [style.font-size]="updateForm.get('fontSizeTitle')?.value"
+          >
+            Título de ejemplo
+          </p>
+          <p
+            class="mb-3 text-center"
+            [style.color]="updateForm.get('colorDescription')?.value"
+            [style.font-size]="updateForm.get('fontSizeDescription')?.value"
+          >
+            Descripción de ejemplo
+          </p>
+          <div class="text-center">
+            <span
+              class="btn"
+              [style.background-color]="updateForm.get('colorButtons')?.value"
+              [style.color]="updateForm.get('colorFontButtons')?.value"
+            >
+              Botón
+            </span>
+          </div>
+        </div>
+
+        <form
+          class="container row formContainer m-0 p-0 w-100"
+          [formGroup]="updateForm"
+        >
+          <div class="form-group col-12 col-sm-6">
+            <label for="backgroundColorUpdate"><b>backgroundColor</b></label>
+            <input
+              formControlName="backgroundColor"
+              type="text"
+              class="form-control"
+              id="backgroundColorUpdate"
+              placeholder="#1c3b4d"
+            />
+          </div>
+
+          <div class="form-group col-12 col-sm-6">
+            <label for="avatarStyleUpdate"><b>avatarStyle</b></label>
+            <input
+              formControlName="avatarStyle"
+              type="text"
+              class="form-control"
+              id="avatarStyleUpdate"
+              placeholder="rounded-5"
+            />
+            <small class="text-muted">Ej: rounded-5, rounded-circle, rounded-0</small>
+          </div>
+
+          <div class="form-group col-12 col-sm-6">
+            <label for="fontFamilyUpdate"><b>fontFamily</b></label>
+            <input
+              formControlName="fontFamily"
+              type="text"
+              class="form-control"
+              id="fontFamilyUpdate"
+              placeholder="Arial"
+            />
+          </div>
+
+          <div class="form-group col-12 col-sm-6">
+            <label for="colorTitleUpdate"><b>colorTitle</b></label>
+            <input
+              formControlName="colorTitle"
+              type="text"
+              class="form-control"
+              id="colorTitleUpdate"
+              placeholder="white"
+            />
+          </div>
+
+          <div class="form-group col-12 col-sm-6">
+            <label for="colorDescriptionUpdate"><b>colorDescription</b></label>
+            <input
+              formControlName="colorDescription"
+              type="text"
+              class="form-control"
+              id="colorDescriptionUpdate"
+              placeholder="white"
+            />
+          </div>
+
+          <div class="form-group col-12 col-sm-6">
+            <label for="fontSizeTitleUpdate"><b>fontSizeTitle</b></label>
+            <input
+              formControlName="fontSizeTitle"
+              type="text"
+              class="form-control"
+              id="fontSizeTitleUpdate"
+              placeholder="1.7rem"
+            />
+          </div>
+
+          <div class="form-group col-12 col-sm-6">
+            <label for="fontSizeDescriptionUpdate"
+              ><b>fontSizeDescription</b></label
+            >
+            <input
+              formControlName="fontSizeDescription"
+              type="text"
+              class="form-control"
+              id="fontSizeDescriptionUpdate"
+              placeholder="1.2rem"
+            />
+          </div>
+
+          <div class="form-group col-12 col-sm-6">
+            <label for="colorFontButtonsUpdate"><b>colorFontButtons</b></label>
+            <input
+              formControlName="colorFontButtons"
+              type="text"
+              class="form-control"
+              id="colorFontButtonsUpdate"
+              placeholder="rgba(255, 255, 255, 0.929)"
+            />
+          </div>
+
+          <div class="form-group col-12 col-sm-6">
+            <label for="colorButtonsUpdate"><b>colorButtons</b></label>
+            <input
+              formControlName="colorButtons"
+              type="text"
+              class="form-control"
+              id="colorButtonsUpdate"
+              placeholder="#1c3b4d"
+            />
+          </div>
+
+          <div class="form-group col-12 col-sm-6">
+            <label for="hoverButtonsUpdate"><b>hoverButtons</b></label>
+            <input
+              formControlName="hoverButtons"
+              type="text"
+              class="form-control"
+              id="hoverButtonsUpdate"
+              placeholder="hover"
+            />
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          Cancelar
+        </button>
+        <button
+          type="submit"
+          class="btn"
+          [disabled]="!updateForm.valid"
+          (click)="update()"
+        >
+          Guardar cambios
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!---------------------- Modal delete card ------------------>
+<div
+  class="modal fade"
+  id="deleteCardModal"
+  tabindex="-1"
+  aria-labelledby="deleteCardModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog">
+    <div class="modal-content p-4">
+      <button
+        type="button"
+        class="btn-close"
+        data-bs-dismiss="modal"
+        aria-label="Close"
+      ></button>
+      <div class="modal-body p-0">
+        <h5 class="modal-title mb-3" id="deleteCardModalLabel">
+          Eliminar tarjeta
+        </h5>
+
+        <p class="mb-2">
+          ¿Seguro que quieres eliminar la tarjeta
+          <b>{{ cardToDelete?.cardId }}</b>?
+        </p>
+
+        <p class="text-muted small mb-0">
+          Los clientes que tengan asignada esta tarjeta quedarán sin tarjeta
+          (su enlace seguirá abriendo, pero mostrará un aviso hasta que les
+          asignes otra).
+        </p>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          Cancelar
+        </button>
+        <button
+          type="button"
+          class="btn btn-danger"
+          [disabled]="!cardToDelete"
+          (click)="delet()"
+        >
+          Eliminar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

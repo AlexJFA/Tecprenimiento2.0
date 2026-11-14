@@ -2,6 +2,44 @@ const { PrismaClient } = require("@prisma/client");
 const prisma = new PrismaClient();
 
 /**
+ * Convierte el `idCard` que llega del formulario a un entero.
+ * El campo es opcional: si viene vacio, ausente o no numerico se guarda NULL.
+ *
+ * @param {*} value - Valor recibido en el body.
+ * @returns {number|null} El id de la tarjeta o null.
+ */
+function parseIdCard(value) {
+  const parsed = Number.parseInt(value, 10);
+  return Number.isNaN(parsed) ? null : parsed;
+}
+
+/**
+ * Normaliza los campos opcionales: las cadenas vacias se guardan como NULL.
+ * Es importante para `userName`, que tiene una restriccion UNIQUE y no admite
+ * mas de un registro con cadena vacia.
+ *
+ * @param {*} value - Valor recibido en el body.
+ * @returns {*} El valor original o null si viene vacio.
+ */
+function parseOptional(value) {
+  if (value === undefined || value === null) {
+    return null;
+  }
+
+  if (typeof value === "string") {
+    const text = value.trim().toLowerCase();
+
+    // "null"/"undefined" llegan como texto desde versiones antiguas del
+    // dashboard que hacían FormData.append(clave, null)
+    if (text === "" || text === "null" || text === "undefined") {
+      return null;
+    }
+  }
+
+  return value;
+}
+
+/**
  * Represents a model for managing clients.
  * @namespace modelClient
  */
@@ -39,38 +77,35 @@ const modelClient = {
    * @param {object} dataClient - The client data.
    * @param {string} pathPhoto - The path to the client's photo.
    * @returns {Promise<object>} - A promise that resolves to the created client object.
-   * @throws {Error} - If an error occurs while creating the client.
+   * @throws {Error} - If the database rejects the insert (por ejemplo, un valor
+   * duplicado en una columna UNIQUE). El controlador decide el código HTTP.
    */
   async create(dataClient, pathPhoto) {
-    try {
-      const targetPath = pathPhoto;
-      return await prisma.client.create({
-        data: {
-          firtsName: dataClient.firtsName,
-          lastName: dataClient.lastName,
-          // country: dataClient.country,
-          email: dataClient.email,
-          phone: dataClient.phone,
-          instagram: dataClient.instagram,
-          linkedin: dataClient.linkedin,
-          website: dataClient.website,
-          photo: targetPath,
-          description: dataClient.description,
-          spotify: dataClient.spotify,
-          facebook: dataClient.facebook,
-          youtube: dataClient.youtube,
-          x: dataClient.x,
-          tiktok: dataClient.tiktok,
-          twitch: dataClient.twitch,
-          idCard: parseInt(dataClient.idCard),
-          map: dataClient.map,
-          myfile: dataClient.myfile,
-          userName: dataClient.userName,
-        },
-      });
-    } catch (error) {
-      return error;
-    }
+    const targetPath = pathPhoto;
+    return await prisma.client.create({
+      data: {
+        firtsName: dataClient.firtsName,
+        lastName: dataClient.lastName,
+        // country: dataClient.country,
+        email: dataClient.email,
+        phone: dataClient.phone,
+        instagram: parseOptional(dataClient.instagram),
+        linkedin: parseOptional(dataClient.linkedin),
+        website: parseOptional(dataClient.website),
+        photo: targetPath,
+        description: parseOptional(dataClient.description),
+        spotify: parseOptional(dataClient.spotify),
+        facebook: parseOptional(dataClient.facebook),
+        youtube: parseOptional(dataClient.youtube),
+        x: parseOptional(dataClient.x),
+        tiktok: parseOptional(dataClient.tiktok),
+        twitch: parseOptional(dataClient.twitch),
+        idCard: parseIdCard(dataClient.idCard),
+        map: parseOptional(dataClient.map),
+        myfile: parseOptional(dataClient.myfile),
+        userName: parseOptional(dataClient.userName),
+      },
+    });
   },
 
   /**

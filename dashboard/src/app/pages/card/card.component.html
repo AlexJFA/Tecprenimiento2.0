@@ -5,6 +5,13 @@
   }"
 >
   <div class="col-12 col-lg-6 containerBtn my-auto px-4">
+    @if (errorMessage) {
+    <div class="alert alert-info text-center my-3" role="alert">
+      {{ errorMessage }}
+    </div>
+    }
+
+    @if (clientCard) {
     @for (item of propertyClientFilter; track $index) {
 
     <!------------------------- section avatar -------------------->
@@ -102,6 +109,7 @@
       </div>
     </div>
 
+    }
     }
   </div>
 </div>

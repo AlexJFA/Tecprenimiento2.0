@@ -2,12 +2,13 @@ import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { TecComponent } from '../models/client';
 import { HttpClient } from '@angular/common/http';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ComponentService {
-  private _url: string = 'https://api.tecprendimiento.com/';
+  private _url: string = environment.apiUrl;
   private _http = inject(HttpClient);
 
   /**

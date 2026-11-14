@@ -1,5 +1,5 @@
 import { Component, DoCheck, inject, OnInit } from '@angular/core';
-import { Client } from '../../models/client';
+import { Client, TecCard } from '../../models/client';
 import swal from 'sweetalert';
 import { ClientsService } from '../../services/clients.service';
 import {
@@ -27,6 +27,9 @@ import { Router, RouterLink } from '@angular/router';
 export class ClientsComponent implements OnInit {
   public clients: Client[] = [];
 
+  // tarjetas disponibles para asignar a un cliente (campo idCard)
+  public cards: TecCard[] = [];
+
   public oneClientForm: FormGroup = new FormGroup({
     userId: new FormControl('', Validators.required),
   });
@@ -48,7 +51,7 @@ export class ClientsComponent implements OnInit {
     x: new FormControl(''),
     tiktok: new FormControl(''),
     twitch: new FormControl(''),
-    idCard: new FormControl(''),
+    idCard: new FormControl(null),
     map: new FormControl(''),
     myfile: new FormControl(''),
     userName: new FormControl(''),
@@ -72,7 +75,7 @@ export class ClientsComponent implements OnInit {
     x: new FormControl(''),
     tiktok: new FormControl(''),
     twitch: new FormControl(''),
-    idCard: new FormControl(''),
+    idCard: new FormControl(null),
     map: new FormControl(''),
     myfile: new FormControl(''),
     userName: new FormControl(''),
@@ -94,12 +97,27 @@ export class ClientsComponent implements OnInit {
   ngOnInit(): void {
     // get all clients
     this.getall();
+
+    // get all cards to fill the idCard select
+    this.getallCards();
   }
 
   // get all clients
   getall() {
     this.clientService.getClients().subscribe((data) => {
       this.clients = data;
+    });
+  }
+
+  // get all cards available for the idCard field
+  getallCards() {
+    this.cardService.getClientCards().subscribe({
+      next: (data) => {
+        this.cards = data;
+      },
+      error: () => {
+        this.cards = [];
+      },
     });
   }
 
@@ -136,47 +154,117 @@ export class ClientsComponent implements OnInit {
   create() {
     // const client: Client = this.createForm.value;
 
+    // La foto es obligatoria para el API (lee req.files.photo), pero el input
+    // file no puede marcarse como `required` en un FormControl de Angular
+    // porque su valor siempre es null. Se valida aquí.
+    if (!this.file) {
+      swal({
+        title: 'Falta la foto',
+        text: 'Selecciona una foto para crear el cliente',
+        icon: 'warning',
+        timer: 3000,
+      });
+      return;
+    }
+
     const formData = new FormData();
     formData.append('firtsName', this.createForm.get('firtsName')?.value);
     formData.append('lastName', this.createForm.get('lastName')?.value);
     formData.append('email', this.createForm.get('email')?.value);
     formData.append('phone', this.createForm.get('phone')?.value);
-    formData.append('instagram', this.createForm.get('instagram')?.value);
-    formData.append('linkedin', this.createForm.get('linkedin')?.value);
-    formData.append('website', this.createForm.get('website')?.value);
+    this.appendOptional(formData, 'instagram', this.createForm.get('instagram')?.value);
+    this.appendOptional(formData, 'linkedin', this.createForm.get('linkedin')?.value);
+    this.appendOptional(formData, 'website', this.createForm.get('website')?.value);
     formData.append('photo', this.file as Blob);
-    formData.append('description', this.createForm.get('description')?.value);
-    formData.append('spotify', this.createForm.get('spotify')?.value);
-    formData.append('facebook', this.createForm.get('facebook')?.value);
-    formData.append('youtube', this.createForm.get('youtube')?.value);
-    formData.append('x', this.createForm.get('x')?.value);
-    formData.append('tiktok', this.createForm.get('tiktok')?.value);
-    formData.append('twitch', this.createForm.get('twitch')?.value);
-    formData.append('idCard', this.createForm.get('idCard')?.value);
-    formData.append('map', this.createForm.get('map')?.value);
-    formData.append('myfile', this.createForm.get('myfile')?.value);
-    formData.append('userName', this.createForm.get('userName')?.value);
+    this.appendOptional(formData, 'description', this.createForm.get('description')?.value);
+    this.appendOptional(formData, 'spotify', this.createForm.get('spotify')?.value);
+    this.appendOptional(formData, 'facebook', this.createForm.get('facebook')?.value);
+    this.appendOptional(formData, 'youtube', this.createForm.get('youtube')?.value);
+    this.appendOptional(formData, 'x', this.createForm.get('x')?.value);
+    this.appendOptional(formData, 'tiktok', this.createForm.get('tiktok')?.value);
+    this.appendOptional(formData, 'twitch', this.createForm.get('twitch')?.value);
+    const idCard = this.createForm.get('idCard')?.value;
+    if (idCard !== null && idCard !== undefined && idCard !== '') {
+      formData.append('idCard', `${idCard}`);
+    }
+    this.appendOptional(formData, 'map', this.createForm.get('map')?.value);
+    this.appendOptional(formData, 'myfile', this.createForm.get('myfile')?.value);
+    this.appendOptional(formData, 'userName', this.createForm.get('userName')?.value);
 
     let backendResponse: any = {};
-    this.clientService.addClient(formData).subscribe((data) => {
-      backendResponse = data;
+    this.clientService.addClient(formData).subscribe({
+      next: (data) => {
+        backendResponse = data;
 
-      //   // modal of alert
-      swal({
-        title: `${backendResponse.title}`,
-        text: `${backendResponse.message}`,
-        icon: `${backendResponse.status}`,
-        timer: 3000,
-      });
+        //   // modal of alert
+        swal({
+          title: `${backendResponse.title}`,
+          text: `${backendResponse.message}`,
+          icon: `${backendResponse.status}`,
+          timer: 3000,
+        });
 
-      //   // get all clients
-      this.getall();
+        //   // get all clients
+        this.getall();
 
-      // reset the form
-      this.createForm.reset();
-      this.file = null;
-      return;
+        // reset the form and close the modal
+        this.createForm.reset();
+        this.file = null;
+
+        // limpiar también el input file (su valor del DOM no lo toca reset())
+        const photoInput = document.getElementById(
+          'photoAddClient'
+        ) as HTMLInputElement | null;
+        if (photoInput) {
+          photoInput.value = '';
+        }
+
+        this.closeModal('addClientModal');
+      },
+      error: (error) => {
+        const message =
+          error?.error?.message || 'No se pudo crear el cliente';
+
+        swal({
+          title: 'Error',
+          text: `${message}`,
+          icon: 'error',
+          timer: 3000,
+        });
+      },
     });
+  }
+
+  /**
+   * Cierra un modal de Bootstrap por su id (window.bootstrap no tiene tipos).
+   */
+  private closeModal(id: string) {
+    const modalElement = document.getElementById(id);
+    const bs = (window as any).bootstrap;
+
+    if (modalElement && bs?.Modal) {
+      bs.Modal.getOrCreateInstance(modalElement).hide();
+    }
+  }
+
+  /**
+   * Añade un campo opcional al FormData solo si tiene un valor real.
+   *
+   * `FormData.append(clave, null)` guarda la cadena "null", que luego se
+   * escribe tal cual en la base de datos (por eso aparecían userName "null").
+   */
+  private appendOptional(formData: FormData, key: string, value: any) {
+    if (value === null || value === undefined) {
+      return;
+    }
+
+    const text = `${value}`.trim();
+
+    if (text === '' || text === 'null' || text === 'undefined') {
+      return;
+    }
+
+    formData.append(key, text);
   }
 
   // get one client to update
@@ -250,22 +338,25 @@ export class ClientsComponent implements OnInit {
       formData.append('lastName', this.updateForm.get('lastName')?.value);
       formData.append('email', this.updateForm.get('email')?.value);
       formData.append('phone', this.updateForm.get('phone')?.value);
-      formData.append('instagram', this.updateForm.get('instagram')?.value);
-      formData.append('linkedin', this.updateForm.get('linkedin')?.value);
-      formData.append('website', this.updateForm.get('website')?.value);
-      formData.append('photo', this.updateForm.get('photo')?.value);
+      this.appendOptional(formData, 'instagram', this.updateForm.get('instagram')?.value);
+      this.appendOptional(formData, 'linkedin', this.updateForm.get('linkedin')?.value);
+      this.appendOptional(formData, 'website', this.updateForm.get('website')?.value);
+      this.appendOptional(formData, 'photo', this.updateForm.get('photo')?.value);
       formData.append('photoNew', this.file as Blob);
-      formData.append('description', this.updateForm.get('description')?.value);
-      formData.append('spotify', this.updateForm.get('spotify')?.value);
-      formData.append('facebook', this.updateForm.get('facebook')?.value);
-      formData.append('youtube', this.updateForm.get('youtube')?.value);
-      formData.append('x', this.updateForm.get('x')?.value);
-      formData.append('tiktok', this.updateForm.get('tiktok')?.value);
-      formData.append('twitch', this.updateForm.get('twitch')?.value);
-      formData.append('idCard', this.updateForm.get('idCard')?.value);
-      formData.append('map', this.updateForm.get('map')?.value);
-      formData.append('myfile', this.updateForm.get('myfile')?.value);
-      formData.append('userName', this.updateForm.get('userName')?.value);
+      this.appendOptional(formData, 'description', this.updateForm.get('description')?.value);
+      this.appendOptional(formData, 'spotify', this.updateForm.get('spotify')?.value);
+      this.appendOptional(formData, 'facebook', this.updateForm.get('facebook')?.value);
+      this.appendOptional(formData, 'youtube', this.updateForm.get('youtube')?.value);
+      this.appendOptional(formData, 'x', this.updateForm.get('x')?.value);
+      this.appendOptional(formData, 'tiktok', this.updateForm.get('tiktok')?.value);
+      this.appendOptional(formData, 'twitch', this.updateForm.get('twitch')?.value);
+      const idCard = this.updateForm.get('idCard')?.value;
+      if (idCard !== null && idCard !== undefined && idCard !== '') {
+        formData.append('idCard', `${idCard}`);
+      }
+      this.appendOptional(formData, 'map', this.updateForm.get('map')?.value);
+      this.appendOptional(formData, 'myfile', this.updateForm.get('myfile')?.value);
+      this.appendOptional(formData, 'userName', this.updateForm.get('userName')?.value);
 
       this.clientService.updateClient(formData, id).subscribe((data) => {
         backendResponse = data;
@@ -321,21 +412,34 @@ export class ClientsComponent implements OnInit {
   }
 
   /**
-   * Navigates to the card page for a given client's user ID.
+   * Abre la tarjeta pública del cliente en una pestaña nueva.
+   *
+   * Se usa el origen actual (localhost en desarrollo, web.tecprendimiento.com en
+   * producción) en lugar de una URL fija: si se abre el dominio de producción
+   * desde local, el cliente recién creado no existe allí y la página sale vacía.
    *
    * @param index - The index of the client in the clients array.
    */
   navigateToCardPage(index: number): void {
-    // const userId = client.userId
-    // const idCard = client.idCard
-    // this.router.navigate(['/card', idCard]);
-
     const client = this.clients[index];
-    const userName = client.userName;
-    const url = `https://web.tecprendimiento.com/card/${userName}`;
-    this.cardService.setOneUser(client);
-    // this.router.navigate(['/card', userName]);
-    window.open(url, '_blank')
+    const userName = `${client.userName ?? ''}`.trim();
+
+    // registros antiguos pueden tener la cadena "null" en vez de NULL
+    if (!userName || userName === 'null' || userName === 'undefined') {
+      swal({
+        title: 'Sin userName',
+        text: 'Edita el cliente y asígnale un userName para generar el enlace de su tarjeta.',
+        icon: 'warning',
+        timer: 4000,
+      });
+      return;
+    }
+
+    const url = `${window.location.origin}/card/${encodeURIComponent(
+      userName
+    )}`;
+
+    window.open(url, '_blank');
     return;
   }
 

@@ -36,6 +36,30 @@ const modelCard = {
   /**
    * Creates a new card in the database.
    *
+   * @param {object} dataCard - The card data.
+   * @returns {Promise<object>} - A promise that resolves to the created card.
+   * @throws {Error} - If an error occurs while creating the card.
+   */
+  async createCard(dataCard) {
+    return await prisma.card.create({
+      data: {
+        backgroundColor: dataCard.backgroundColor,
+        avatarStyle: dataCard.avatarStyle,
+        fontFamily: dataCard.fontFamily,
+        colorTitle: dataCard.colorTitle,
+        colorDescription: dataCard.colorDescription,
+        fontSizeTitle: dataCard.fontSizeTitle,
+        fontSizeDescription: dataCard.fontSizeDescription,
+        colorFontButtons: dataCard.colorFontButtons,
+        colorButtons: dataCard.colorButtons,
+        hoverButtons: dataCard.hoverButtons,
+      },
+    });
+  },
+
+  /**
+   * Creates a new card in the database.
+   *
    * @param {object} datacard - The card data.
    * @param {string} pathPhoto - The path to the card's photo.
    * @returns {Promise<object>} - A promise that resolves to the created card object.
@@ -63,44 +87,50 @@ const modelCard = {
   // },
 
   /**
-   * Updates a client in the database.
+   * Updates a card in the database.
    *
-   * @param {number} id - The ID of the client to update.
-   * @param {object} dataCard - The updated Card data.
-   * @param {string} dataCard.firtsName - The updated first name of the Card.
-   * @param {string} dataCard.lastName - The updated last name of the Card.
-   * @param {string} dataCard.country - The updated country of the Card.
-   * @param {string} dataCard.email - The updated email of the Card.
-   * @param {string} dataCard.phone - The updated phone number of the Card.
-   * @param {string} dataCard.instagram - The updated Instagram username of the Card.
-   * @param {string} dataCard.linkedin - The updated LinkedIn username of the Card.
-   * @param {string} dataCard.website - The updated website URL of the Card.
-   * @param {string} dataCard.photo - The updated photo URL of the Card.
-   * @returns {Promise<object|Error>} The updated Card object if successful, otherwise an error object.
+   * @param {number} id - The ID of the card to update.
+   * @param {object} dataCard - The card fields to update.
+   * @returns {Promise<object>} - A promise that resolves to the updated card.
+   * @throws {Error} - If the card does not exist or the data is invalid.
    */
-  async update(id, dataClient) {},
+  async updateCard(id, dataCard) {
+    return await prisma.card.update({
+      where: {
+        cardId: parseInt(id),
+      },
+      data: {
+        backgroundColor: dataCard.backgroundColor,
+        avatarStyle: dataCard.avatarStyle,
+        fontFamily: dataCard.fontFamily,
+        colorTitle: dataCard.colorTitle,
+        colorDescription: dataCard.colorDescription,
+        fontSizeTitle: dataCard.fontSizeTitle,
+        fontSizeDescription: dataCard.fontSizeDescription,
+        colorFontButtons: dataCard.colorFontButtons,
+        colorButtons: dataCard.colorButtons,
+        hoverButtons: dataCard.hoverButtons,
+      },
+    });
+  },
 
   /**
-   * Deletes a client by their ID.
+   * Deletes a card by its ID.
    *
-   * @param {number} id - The ID of the client to delete.
-   * @returns {Promise<object|Error>} - A promise that resolves to the deleted client object or an error object if an error occurs.
-  */
-
-  /*
-  async delete(id) {
-    try {
-      const result = await prisma.card.delete({
-        where: {
-          userId: parseInt(id),
-        },
-      });
-      return result;
-    } catch (error) {
-      return error;
-    }
+   * La clave foránea `Client.idCard` tiene `ON DELETE SET NULL`, así que los
+   * clientes que usaban la tarjeta quedan sin tarjeta asignada.
+   *
+   * @param {number} id - The ID of the card to delete.
+   * @returns {Promise<object>} - A promise that resolves to the deleted card.
+   * @throws {Error} - If the card does not exist.
+   */
+  async deleteCard(id) {
+    return await prisma.card.delete({
+      where: {
+        cardId: parseInt(id),
+      },
+    });
   },
-  */
 };
 
 module.exports = modelCard;
