@@ -47,11 +47,17 @@ La lee la API con `dotenv`. Plantilla: `tecprendimientoAPI/.env.example`.
 | `PORT` | Puerto de Express (en Compose debe ser `3000`) |
 | `KEYSECRET` | Secreto para firmar/verificar los JWT |
 | `DATABASE_URL` | Cadena de conexión de Prisma a MySQL (mismo usuario/clave/base que la raíz) |
+| `PUBLIC_API_URL` | URL pública del API para construir la ruta de las fotos (`https://api.tecprendimiento.com`). Sin ella se usa `http://localhost:3000` |
 | `MIGRATION_MODE` | `auto` (por defecto), `strict` o `skip`; controla las migraciones al arrancar |
 
-> El `Dockerfile` del API copia todo el contexto (`COPY . /app`), así que el
-> `.env` del API queda dentro de la imagen. No publiques esa imagen en un
-> registro público con credenciales reales.
+> El `.env` del API **no se copia dentro de la imagen** (está en
+> `.dockerignore`). `docker-compose.yml` lo inyecta al arrancar el contenedor
+> con `env_file` y redefine `DATABASE_URL` para apuntar al servicio
+> `tecprendimiento-db`. Así los secretos quedan fuera de la imagen y el mismo
+> archivo sigue sirviendo para ejecutar la API con Node en local.
+>
+> Cambiar `KEYSECRET`, `DATABASE_URL`, `PUBLIC_API_URL` o `MIGRATION_MODE` no
+> requiere reconstruir la imagen: se aplican al reiniciar el contenedor.
 
 ## Puesta en marcha
 
@@ -146,16 +152,21 @@ y luego versionar la carpeta generada en `prisma/migrations`.
 
 ## Frontends (Angular)
 
-Los `Dockerfile` de `landing` y `dashboard` **no compilan**: copian el `dist/`
-que ya está en el repositorio. Por eso, tras cualquier cambio en el front hay que
-recompilar y versionar el `dist` correspondiente:
+Los `Dockerfile` de `landing` y `dashboard` **compilan** la aplicación dentro de la
+imagen (etapa `node:20-alpine`) y sirven el resultado con Nginx. Ya no hace falta
+generar ni versionar `dist/`: cada `docker compose build` produce el bundle
+actualizado a partir del código fuente.
 
 ```bash
-cd dashboard      && npm install && npm run build   # genera dist/dashboard/browser
-cd tecprendimiento && npm install && npm run build   # genera dist/project/browser
+docker compose up -d --build
 ```
 
-Después: `docker compose up -d --build`.
+Cada frontend incluye su propio `nginx.conf` con `try_files ... /index.html`,
+necesario para que las rutas de Angular (`/cards`, `/card/<userName>`) funcionen
+al entrar directo o al recargar la página.
+
+Para desarrollo local se sigue usando `ng serve` (ver *Ejecución local sin
+Docker*); el `dist/` generado localmente está ignorado por git.
 
 ### URLs de la API
 
@@ -165,8 +176,8 @@ La URL del backend se define en los archivos de entorno de Angular:
 - `dashboard/src/environments/environment.production.ts` → `https://api.tecprendimiento.com/` (build de producción)
 
 `angular.json` reemplaza el primero por el segundo al compilar en producción
-(`fileReplacements`), por lo que el `dist` versionado sigue apuntando al dominio
-real y no hay que editar servicios para probar contra el API local.
+(`fileReplacements`), así que el dashboard que se sirve desde Nginx apunta al
+dominio real sin editar servicios.
 
 ## Gestión de tarjetas
 
@@ -209,8 +220,17 @@ backend; el detalle técnico queda en el log del servidor. Si el registro se cre
 pero la imagen no se puede guardar, la API elimina el registro para no dejarlo
 apuntando a un archivo inexistente.
 
+`POST /authentication` exige que el usuario sea un correo electrónico: devuelve
+`400` con un mensaje claro si el formato no es válido y `401` si las
+credenciales no coinciden. El dashboard valida el campo con `Validators.email`
+antes de enviar, muestra el error debajo del campo y luego el mensaje del
+backend; ya no aparece "undefined" en la alerta.
+
 ## Notas
 
+- La imagen del API usa `node:20-alpine` en dos etapas: la primera compila
+  `bcrypt`, instala dependencias de producción y genera Prisma Client; la final
+  solo lleva `node_modules`, el esquema y el código, con `openssl` para Prisma.
 - `data/` (base de datos y uploads) y `letsencrypt/` no se versionan; se crean
   al levantar el stack. Haz copia de seguridad de `data/` antes de recrear el
   contenedor de MySQL.

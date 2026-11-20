@@ -31,6 +31,32 @@ const parseOptional = (value) => {
   return value;
 };
 
+/**
+ * URL publica del API, usada para construir la ruta de las fotos.
+ *
+ * En producción se define PUBLIC_API_URL (por ejemplo,
+ * https://api.tecprendimiento.com). Sin ella se usa el API local, así que el
+ * mismo código sirve en desarrollo y en el contenedor.
+ *
+ * Se calcula en cada llamada porque `app.js` carga dotenv después de importar
+ * este módulo cuando se arranca con `npm start` (nodemon).
+ */
+const getPublicApiUrl = () =>
+  (
+    process.env.PUBLIC_API_URL ||
+    `http://localhost:${process.env.PORT || 3000}`
+  ).replace(/\/+$/, "");
+
+/**
+ * Construye la URL publica de la foto de un cliente.
+ *
+ * @param {Object} client - Cliente con firtsName y lastName.
+ * @returns {string} URL publica del archivo subido.
+ */
+const buildPhotoUrl = (client) =>
+  `${getPublicApiUrl()}/uploads/${client.firtsName}_${client.lastName}.jpg`;
+
+
 // const users = controler.list;
 
 /**
@@ -105,7 +131,7 @@ const controler = {
         `../uploads/${client.firtsName}_${client.lastName}.jpg`
       );
 
-      const fontendPath = `https://api.tecprendimiento.com/uploads/${client.firtsName}_${client.lastName}.jpg`
+      const fontendPath = buildPhotoUrl(client);
 
       // Primero se valida/crea el registro: si el nombre completo o el userName
       // ya existen, Prisma falla antes de sobrescribir la imagen de otro cliente.
@@ -161,7 +187,7 @@ const controler = {
     const parsedIdCard = Number.parseInt(client.idCard, 10);
     const idCard = Number.isNaN(parsedIdCard) ? null : parsedIdCard;
 
-    const frontendPath = `https://api.tecprendimiento.com/uploads/${client.firtsName}_${client.lastName}.jpg`
+    const frontendPath = buildPhotoUrl(client);
 
     // si se llega una foto por la req  subela y reemplaza la antigua
     if (req.files?.photoNew) {

@@ -1,46 +1,29 @@
-# FROM node:alpine
+# Etapa 1: compilar la aplicacion Angular dentro de la imagen
+FROM node:20-alpine AS build
 
-# WORKDIR /usr/src/app
-
-# COPY . /usr/src/app
-
-# RUN npm install -g @angular/cli
-
-# RUN npm install
-
-# CMD ["ng", "serve", "--host", "0.0.0.0"]
-
-
-
-# Etapa 1: Compilar la aplicación Angular
-FROM node:latest AS build
-
-# Establecer el directorio de trabajo dentro del contenedor
 WORKDIR /usr/src/app
 
-# Copiar package.json y package-lock.json (si existe) al contenedor
+# Evita que Angular CLI intente enviar telemetria durante el build
+ENV NG_CLI_ANALYTICS=false
+
 COPY package*.json ./
 
-# Instalar dependencias
-RUN npm install --legacy-peer-deps
+# npm ci respeta el package-lock.json y falla si las versiones no coinciden
+RUN npm ci --no-audit --no-fund
 
-# Copiar el código fuente de la aplicación al contenedor
 COPY . .
 
-# Compilar la aplicación Angular
-# RUN npm run build --prod
+# angular.json usa la configuracion "production" por defecto
+RUN npm run build
 
-# Etapa 2: Servir la aplicación con Nginx
+# Etapa 2: servir la aplicacion con Nginx
 FROM nginx:stable-alpine
 
-# Copiar los archivos de la aplicación compilada desde la etapa anterior al directorio de Nginx
+# Fallback a index.html para que funcionen las rutas de Angular (/cards, /card/xxx)
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+
 COPY --from=build /usr/src/app/dist/dashboard/browser /usr/share/nginx/html
 
-# Reemplazar el archivo de configuración por uno personalizado, si es necesario (opcional)
-# COPY ./nginx.conf /etc/nginx/conf.d/default.conf
+EXPOSE 80
 
-# Exponer el puerto 80
-# EXPOSE 80
-
-# Iniciar Nginx
 CMD ["nginx", "-g", "daemon off;"]

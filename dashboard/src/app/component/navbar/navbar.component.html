@@ -128,11 +128,17 @@
               formControlName="email"
               type="email"
               class="form-control my-1"
+              [class.is-invalid]="userAdmin.get('email')?.invalid && (userAdmin.get('email')?.touched || userAdmin.get('email')?.dirty)"
               id="emailLogin"
               placeholder="email@example.com"
               name="emailLogin"
               autocomplete="username"
             />
+            @if (userAdmin.get('email')?.invalid && (userAdmin.get('email')?.touched || userAdmin.get('email')?.dirty)) {
+            <div class="text-danger small">
+              Escribe un correo válido (ej. admin&#64;local.dev).
+            </div>
+            }
           </div>
           <div class="form-group my-2">
             <label for="passwordLogin"><b>Contraseña</b></label>
@@ -193,11 +199,18 @@
             <label for="emailRegister"><b>Email</b></label>
             <input
               formControlName="email"
-              type="text"
+              type="email"
               class="form-control my-1"
+              [class.is-invalid]="userAdmin.get('email')?.invalid && (userAdmin.get('email')?.touched || userAdmin.get('email')?.dirty)"
               id="emailRegister"
               placeholder="email@example.com"
+              autocomplete="email"
             />
+            @if (userAdmin.get('email')?.invalid && (userAdmin.get('email')?.touched || userAdmin.get('email')?.dirty)) {
+            <div class="text-danger small">
+              Escribe un correo válido (ej. admin&#64;local.dev).
+            </div>
+            }
           </div>
           <div class="form-group my-2">
             <label for="passwordRegister"><b>Contraseña</b></label>

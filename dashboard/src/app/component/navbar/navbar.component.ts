@@ -41,7 +41,7 @@ export class NavbarComponent implements OnInit {
   public router = inject(Router);
 
   public userAdmin: FormGroup = new FormGroup({
-    email: new FormControl('', Validators.required),
+    email: new FormControl('', [Validators.required, Validators.email]),
     password: new FormControl('', Validators.required),
   });
 
@@ -55,70 +55,117 @@ export class NavbarComponent implements OnInit {
    */
   // login the user
   login() {
-    let email = this.userAdmin.value.email;
-    let password = this.userAdmin.value.password;
-    let backendResponse: any = {};
+    if (!this.validCredentials()) {
+      return;
+    }
+
+    const email = `${this.userAdmin.value.email}`.trim();
+    const password = `${this.userAdmin.value.password}`;
 
     // call the login method of the AuthenticationService
-    this.authenticationService.login(email, password).subscribe((data: any) => {
-      backendResponse = data;
+    this.authenticationService.login(email, password).subscribe({
+      next: (data: any) => {
+        // show a sweet alert with the response from the backend
+        swal({
+          title: `${data?.title || 'Exito'}`,
+          text: `${data?.message || 'Usuario autenticado'}`,
+          icon: `${data?.status || 'success'}`,
+          buttons: [false],
+          timer: 3000,
+        });
 
-      // show a sweet alert with the response from the backend
-      //  show a sweet alert with the response from the backend
-      swal({
-        // title of the alert
-        title: `${backendResponse.title}`,
-        // text of the alert
-        text: `${backendResponse.message}`,
-        // status of the alert (success, error, etc)
-        icon: `${backendResponse.status}`,
-        // buttons of the alert (true or false to show the buttons)
-        buttons: [false],
-        // time in milliseconds to show the alert
-        timer: 3000,
-      });
+        // if the response contains a token, navigate to the clients page
+        if (data?.token) {
+          this.isLogged = true;
+          this.router.navigate(['/clients']);
+        }
+      },
+      error: (err) => {
+        const message = err?.error?.message || 'No se pudo iniciar sesión';
 
-      // if the response contains a token, navigate to the clients page
-      if (data.token) {
-        // change the value of the isLogged variable to true
-        this.isLogged = true;
-        // navigate to the clients page
-        this.router.navigate(['/clients']);
-      }
+        swal({
+          title: 'Error',
+          text: `${message}`,
+          icon: 'error',
+          buttons: [false],
+          timer: 3000,
+        });
+      },
     });
   }
+
   register() {
-    let email = this.userAdmin.value.email;
-    let password = this.userAdmin.value.password;
-    let backendResponse: any = {};
+    if (!this.validCredentials()) {
+      return;
+    }
 
-    // call the login method of the AuthenticationService
-    this.authenticationService.register(email, password).subscribe((data: any) => {
-      backendResponse = data;
+    const email = `${this.userAdmin.value.email}`.trim();
+    const password = `${this.userAdmin.value.password}`;
 
-      // show a sweet alert with the response from the backend
-      //  show a sweet alert with the response from the backend
-      swal({
-        // title of the alert
-        title: `${backendResponse.title}`,
-        // text of the alert
-        text: `${backendResponse.message}`,
-        // status of the alert (success, error, etc)
-        icon: `${backendResponse.status}`,
-        // buttons of the alert (true or false to show the buttons)
-        buttons: [false],
-        // time in milliseconds to show the alert
-        timer: 3000,
-      });
+    // call the register method of the AuthenticationService
+    this.authenticationService.register(email, password).subscribe({
+      next: (data: any) => {
+        // show a sweet alert with the response from the backend
+        swal({
+          title: `${data?.title || 'Exito'}`,
+          text: `${data?.message || 'Usuario registrado'}`,
+          icon: `${data?.status || 'success'}`,
+          buttons: [false],
+          timer: 3000,
+        });
+      },
+      error: (err) => {
+        const message = err?.error?.message || 'No se pudo registrar el usuario';
 
-      // if the response contains a token, navigate to the clients page
-      if (data.token) {
-        // change the value of the isLogged variable to true
-        this.isLogged = true;
-        // navigate to the clients page
-        this.router.navigate(['/clients']);
-      }
+        swal({
+          title: 'Error',
+          text: `${message}`,
+          icon: 'error',
+          buttons: [false],
+          timer: 3000,
+        });
+      },
     });
+  }
+
+  /**
+   * Comprueba el correo y la contraseña antes de llamar al API.
+   *
+   * El correo debe tener formato válido (la misma regla que aplica el backend).
+   */
+  private validCredentials(): boolean {
+    const emailControl = this.userAdmin.get('email');
+    const passwordControl = this.userAdmin.get('password');
+
+    emailControl?.markAsTouched();
+    passwordControl?.markAsTouched();
+
+    const email = `${emailControl?.value ?? ''}`.trim();
+    const password = `${passwordControl?.value ?? ''}`;
+
+    if (!email || emailControl?.invalid) {
+      swal({
+        title: 'Correo inválido',
+        text: 'Debes indicar un correo electrónico válido, por ejemplo admin@local.dev.',
+        icon: 'warning',
+        buttons: [false],
+        timer: 4000,
+      });
+      return false;
+    }
+
+    if (!password) {
+      swal({
+        title: 'Contraseña requerida',
+        text: 'Escribe tu contraseña para continuar.',
+        icon: 'warning',
+        buttons: [false],
+        timer: 4000,
+      });
+      return false;
+    }
+
+    return true;
   }
 
   /**

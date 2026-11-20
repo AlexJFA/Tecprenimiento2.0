@@ -20,7 +20,12 @@ export const authInterceptor: HttpInterceptorFn = (req: HttpRequest<unknown>, ne
 
   return next(clonedRequest).pipe(
     catchError((error: HttpErrorResponse) => {
-      if (error.status === 401) {
+      // En login/registro el 401 lo muestra el componente con el mensaje del
+      // API; aquí solo se gestiona una sesión ya iniciada que caducó.
+      const isAuthRequest =
+        req.url.includes('/authentication') || req.url.includes('/register');
+
+      if (error.status === 401 && !isAuthRequest) {
         localStorage.removeItem('tokenAdmin');
         alert('Sesión caducada. Por favor, inicie sesión nuevamente.');
         router.navigate(['/home']);

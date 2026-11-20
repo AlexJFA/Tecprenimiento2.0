@@ -51,6 +51,14 @@ services:
     build:
       context: ./tecprendimientoAPI
       dockerfile: Dockerfile
+    # El .env de la API se inyecta al arrancar el contenedor; ya no se copia
+    # dentro de la imagen (ver tecprendimientoAPI/.dockerignore).
+    env_file:
+      - ./tecprendimientoAPI/.env
+    environment:
+      # El host de la base es el nombre del servicio de MySQL, no 127.0.0.1
+      DATABASE_URL: mysql://${MYSQL_USER}:${MYSQL_PASSWORD}@tecprendimiento-db:3306/${MYSQL_DATABASE}
+      PUBLIC_API_URL: ${PUBLIC_API_URL:-https://api.tecprendimiento.com}
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.api.rule=Host(`api.tecprendimiento.com`)"

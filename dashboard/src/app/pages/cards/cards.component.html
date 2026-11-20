@@ -32,30 +32,11 @@
           <th scope="col">colorFontButtons</th>
           <th scope="col">colorButtons</th>
           <th scope="col">hoverButtons</th>
-          <th scope="col">Acciones</th>
         </tr>
       </thead>
       <tbody>
         @for (card of cards; track card.cardId) {
         <tr>
-          <td></td>
-          <td>{{ card.cardId }}</td>
-          <td>
-            <span
-              class="color-swatch"
-              [style.background-color]="card.backgroundColor"
-            ></span>
-            {{ card.backgroundColor }}
-          </td>
-          <td>{{ card.avatarStyle }}</td>
-          <td>{{ card.fontFamily }}</td>
-          <td>{{ card.colorTitle }}</td>
-          <td>{{ card.colorDescription }}</td>
-          <td>{{ card.fontSizeTitle }}</td>
-          <td>{{ card.fontSizeDescription }}</td>
-          <td>{{ card.colorFontButtons }}</td>
-          <td>{{ card.colorButtons }}</td>
-          <td>{{ card.hoverButtons }}</td>
           <td class="text-nowrap">
             <button
               type="button"
@@ -79,10 +60,27 @@
               <i class="bi bi-trash"></i>
             </button>
           </td>
+          <td>{{ card.cardId }}</td>
+          <td>
+            <span
+              class="color-swatch"
+              [style.background-color]="card.backgroundColor"
+            ></span>
+            {{ card.backgroundColor }}
+          </td>
+          <td>{{ card.avatarStyle }}</td>
+          <td>{{ card.fontFamily }}</td>
+          <td>{{ card.colorTitle }}</td>
+          <td>{{ card.colorDescription }}</td>
+          <td>{{ card.fontSizeTitle }}</td>
+          <td>{{ card.fontSizeDescription }}</td>
+          <td>{{ card.colorFontButtons }}</td>
+          <td>{{ card.colorButtons }}</td>
+          <td>{{ card.hoverButtons }}</td>
         </tr>
         } @if (cards.length === 0) {
         <tr>
-          <td colspan="13" class="text-center py-3">
+          <td colspan="12" class="text-center py-3">
             No hay tarjetas creadas todavía. Crea una con el botón "Agregar"
             para poder asignarla a un cliente.
           </td>

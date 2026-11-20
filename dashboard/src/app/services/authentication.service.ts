@@ -27,8 +27,11 @@ export class AuthenticationService {
   login(email: string, password: string): Observable<Client> {
     return this.Http.post<any>(`${this.url}`, { email, password }).pipe(
       map((data: any) => {
-        // store the token in local storage
-        localStorage.setItem('tokenAdmin', data.token);
+        // store the token in local storage solo si el API devolvió uno
+        if (data?.token) {
+          localStorage.setItem('tokenAdmin', `${data.token}`);
+        }
+
         return data;
       })
     );
