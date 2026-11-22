@@ -25,16 +25,18 @@ export class AvatarComponent implements OnInit {
 
   private CardService = inject(CardService);
   ngOnInit() {
-    // let avatarProperties = this.allComponents.find(
-    //   (component: any) => component.type === 'avatar'
-    // );
+    const properties = Array.isArray(this.avatar) ? this.avatar : [];
+    const photo = properties.find((item: any) => item?.photo)?.photo;
+    const firtsName =
+      properties.find((item: any) => item?.firtsName)?.firtsName ?? "";
+    const lastName =
+      properties.find((item: any) => item?.lastName)?.lastName ?? "";
 
-    this.src = `${environment.apiUrl}uploads/${this.avatar[2].firtsName}_${this.avatar[3].lastName}.jpg`;
-    // this.src = `http://api.tecprendimiento.com/uploads/${this.PropertyClient.firtsName}_${this.PropertyClient.lastName}.jpg`;
+    // El cliente ya guarda la URL completa de la foto (PUBLIC_API_URL). Solo se
+    // construye con el nombre para registros antiguos que no tengan `photo`.
+    this.src =
+      photo || `${environment.apiUrl}uploads/${firtsName}_${lastName}.jpg`;
 
-    this.forma = this.clientCard.avatarStyle;
-
-    // this.src = avatarProperties.prop_one;
-    // this.forma = avatarProperties.prop_two;
+    this.forma = this.clientCard?.avatarStyle;
   }
 }

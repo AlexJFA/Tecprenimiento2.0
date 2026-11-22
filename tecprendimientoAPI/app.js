@@ -10,6 +10,16 @@ const app = express();
 const port = process.env.PORT;
 
 app.use(cors())
+
+// Evita que el navegador reutilice respuestas JSON antiguas (clientes, tarjetas,
+// etc.). Los archivos de /uploads sí pueden cachearse.
+app.use((req, res, next) => {
+  if (!req.path.startsWith("/uploads")) {
+    res.set("Cache-Control", "no-store");
+  }
+  next();
+});
+
 // La carpeta de subidas vive dentro del proyecto; __dirname funciona tanto en
 // local (tecprendimientoAPI/src/uploads) como dentro del contenedor (/app/src/uploads).
 app.use('/uploads', express.static(path.join(__dirname, 'src/uploads')));

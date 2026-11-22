@@ -4,3 +4,5 @@ dist
 .env
 data
 letsencrypt
+data-local
+backups
