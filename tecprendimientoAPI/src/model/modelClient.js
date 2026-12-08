@@ -46,10 +46,18 @@ function parseOptional(value) {
 const modelClient = {
   /**
    * Retrieves all clients from the database.
+   *
+   * Se ordenan del mas reciente al mas antiguo (userId descendente) para que
+   * los clientes recien agregados aparezcan arriba en el dashboard.
+   *
    * @returns {Promise<Array<Object>>} A promise that resolves to an array of client objects.
    */
   async getall() {
-    const clients = await prisma.client.findMany();
+    const clients = await prisma.client.findMany({
+      orderBy: {
+        userId: "desc",
+      },
+    });
     return clients;
   },
 
