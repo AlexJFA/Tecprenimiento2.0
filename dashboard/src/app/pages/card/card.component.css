@@ -13,6 +13,45 @@
   /* padding: 2rem 0; */
 }
 
+/* Deja espacio para que el pie de pagina no tape el ultimo boton */
+.containerCard {
+  padding-bottom: 4.5rem;
+}
+
+.cardBrandFooter {
+  position: fixed;
+  left: 50%;
+  bottom: 0.9rem;
+  transform: translateX(-50%);
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.62);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(6px);
+  pointer-events: none;
+}
+
+.cardBrandLogo {
+  height: 26px;
+  width: auto;
+  opacity: 0.95;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
+}
+
+.cardBrandName {
+  color: #ffffff;
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+  opacity: 0.95;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+
 /* .containerBtn {
   border-radius: 15px;
   padding: 1rem 2rem;
