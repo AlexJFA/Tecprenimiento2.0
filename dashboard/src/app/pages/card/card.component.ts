@@ -24,6 +24,7 @@ import { TwitchComponent } from '../../component/linksContact/twitch/twitch.comp
 import { MapComponent } from '../../component/linksContact/map/map.component';
 import { MyFileComponent } from '../../component/linksContact/my-file/my-file.component';
 import { ClientsService } from '../../services/clients.service';
+import { VCardService } from '../../services/vcard.service';
 
 @Component({
   selector: 'app-card',
@@ -51,6 +52,7 @@ export class CardModel1Component implements OnInit {
   public activateRouter = inject(ActivatedRoute);
   public CardService = inject(CardService);
   public ClientsService = inject(ClientsService);
+  public vcardService = inject(VCardService);
 
   public clientCard?: TecCard;
   public PropertyClient?: any;
@@ -125,6 +127,17 @@ export class CardModel1Component implements OnInit {
         this.errorMessage = `No existe un cliente con el userName "${this.userName}".`;
       },
     });
+  }
+
+  /**
+   * Descarga la tarjeta de contacto (.vcf) del cliente actual.
+   */
+  saveContact() {
+    if (!this.PropertyClient) {
+      return;
+    }
+
+    this.vcardService.download(this.PropertyClient);
   }
 
   /**

@@ -56,25 +56,43 @@
         <app-email [clientCard]="clientCard" [email]="item.email"></app-email>
         }
 
-        <!-------- phone ------------------->
+        <!-------- phones + guardar contacto ------------------->
         @if(item.phone){
         <app-phone [clientCard]="clientCard" [phone]="item.phone"></app-phone>
-        }
 
-        @if(item.phone2){
+        @if(PropertyClient?.phone2){
         <app-phone
           [clientCard]="clientCard"
-          [phone]="item.phone2"
+          [phone]="PropertyClient.phone2"
           label="Teléfono 2"
         ></app-phone>
         }
 
-        @if(item.phone3){
+        @if(PropertyClient?.phone3){
         <app-phone
           [clientCard]="clientCard"
-          [phone]="item.phone3"
+          [phone]="PropertyClient.phone3"
           label="Teléfono 3"
         ></app-phone>
+        }
+
+        <button
+          type="button"
+          class="col-12 btn my-2 py-3 saveContactBtn"
+          [ngStyle]="{
+            'background-color': clientCard.colorButtons,
+            color: clientCard.colorFontButtons,
+            'font-family': clientCard.fontFamily
+          }"
+          [ngClass]="[
+            clientCard.avatarStyle,
+            clientCard.hoverButtons == 'hover' ? 'boxShadowHover' : ''
+          ]"
+          (click)="saveContact()"
+        >
+          <i class="bi bi-person-plus-fill me-2"></i>
+          Guardar contacto
+        </button>
         }
 
         <!-- website --------------------------------------------------->

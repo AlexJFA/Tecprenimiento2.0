@@ -51,6 +51,40 @@
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
 }
 
+/* Mismas animaciones y tamaños que los botones de telefono/email */
+.saveContactBtn {
+  font-size: 1.3rem;
+}
+
+.saveContactBtn i {
+  font-size: x-large;
+}
+
+.saveContactBtn.boxShadowHover {
+  transition:
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.25s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .saveContactBtn.boxShadowHover:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.22);
+    filter: brightness(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .saveContactBtn.boxShadowHover,
+  .saveContactBtn.boxShadowHover:hover {
+    transition: none;
+    transform: none;
+    filter: none;
+    box-shadow: none;
+  }
+}
+
 
 /* .containerBtn {
   border-radius: 15px;

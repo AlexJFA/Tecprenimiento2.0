@@ -5,10 +5,29 @@ a {
   /* background-color: rgba(255, 255, 255, 0.929); */
 }
 
-.boxShadowHover:hover {
-  transform: scale(1.1);
-  box-shadow: 2px 4px 4px rgba(136, 135, 135);
-  transition: 0.3s  ease;
+.boxShadowHover {
+  transition:
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.25s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .boxShadowHover:hover {
+    transform: translateY(-3px) scale(1.08);
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28);
+    filter: brightness(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boxShadowHover,
+  .boxShadowHover:hover {
+    transition: none;
+    transform: none;
+    filter: none;
+    box-shadow: none;
+  }
 }
 
 a:hover,
