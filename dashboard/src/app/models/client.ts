@@ -1,5 +1,12 @@
 import { first } from 'rxjs';
 
+/** Enlace personalizado que se muestra como botón en la tarjeta. */
+export interface CustomLink {
+  title: string;
+  description?: string | null;
+  url: string;
+}
+
 export class Client {
   constructor(
     public userId: string | null | undefined,
@@ -26,6 +33,7 @@ export class Client {
     public userName: string,
     public phone2?: string,
     public phone3?: string,
+    public customLinks?: CustomLink[],
 
   ) {}
 }

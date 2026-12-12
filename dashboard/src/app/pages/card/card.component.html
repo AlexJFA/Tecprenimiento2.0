@@ -144,6 +144,38 @@
     </div>
 
     }
+
+    @if (PropertyClient?.customLinks?.length) {
+    <div class="col-12 mt-2">
+      @for (link of PropertyClient.customLinks; track link.url) {
+      <a
+        class="col-12 btn my-2 py-3 customLinkBtn"
+        [ngStyle]="{
+          'background-color': clientCard.colorButtons,
+          color: clientCard.colorFontButtons,
+          'font-family': clientCard.fontFamily
+        }"
+        [ngClass]="[
+          clientCard.avatarStyle,
+          clientCard.hoverButtons == 'hover' ? 'boxShadowHover' : ''
+        ]"
+        [href]="link.url"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <span class="d-flex flex-column align-items-center">
+          <span class="fw-semibold">
+            <i class="bi bi-link-45deg me-2"></i>{{ link.title }}
+          </span>
+          @if (link.description) {
+          <small class="opacity-75">{{ link.description }}</small>
+          }
+        </span>
+      </a>
+      }
+    </div>
+    }
+
     }
   </div>
 </div>

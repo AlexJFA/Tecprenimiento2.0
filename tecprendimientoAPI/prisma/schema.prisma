@@ -48,6 +48,7 @@ model Client {
   map       String?
   myfile    String?
   userName  String? @unique
+  customLinks Json?
   // country   String?
   // cards     card?
 

@@ -1,5 +1,6 @@
 const { PrismaClient } = require("@prisma/client");
 const prisma = new PrismaClient();
+const { parseCustomLinks } = require("../utils/customLinks");
 
 /**
  * Convierte el `idCard` que llega del formulario a un entero.
@@ -114,6 +115,7 @@ const modelClient = {
         map: parseOptional(dataClient.map),
         myfile: parseOptional(dataClient.myfile),
         userName: parseOptional(dataClient.userName),
+        customLinks: parseCustomLinks(dataClient.customLinks),
       },
     });
   },

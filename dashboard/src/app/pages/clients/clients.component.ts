@@ -3,15 +3,38 @@ import { Client, TecCard } from '../../models/client';
 import swal from 'sweetalert';
 import { ClientsService } from '../../services/clients.service';
 import {
+  AbstractControl,
+  FormArray,
   FormControl,
   FormGroup,
   FormsModule,
   ReactiveFormsModule,
+  ValidationErrors,
   Validators,
 } from '@angular/forms';
 import { NavbarComponent } from '../../component/navbar/navbar.component';
 import { CardService } from '../../services/card.service';
 import { Router, RouterLink } from '@angular/router';
+
+/** Valida que el enlace sea http/https (agrega https:// si falta). */
+function httpUrlValidator(control: AbstractControl): ValidationErrors | null {
+  const value = `${control.value ?? ''}`.trim();
+
+  if (!value) {
+    return { required: true };
+  }
+
+  const candidate = /^https?:\/\//i.test(value) ? value : `https://${value}`;
+
+  try {
+    const url = new URL(candidate);
+    return url.protocol === 'http:' || url.protocol === 'https:'
+      ? null
+      : { url: true };
+  } catch {
+    return { url: true };
+  }
+}
 
 @Component({
   selector: 'app-clients',
@@ -57,6 +80,7 @@ export class ClientsComponent implements OnInit {
     map: new FormControl(''),
     myfile: new FormControl(''),
     userName: new FormControl(''),
+    customLinks: new FormArray([]),
   });
 
   public updateForm: FormGroup = new FormGroup({
@@ -83,6 +107,7 @@ export class ClientsComponent implements OnInit {
     map: new FormControl(''),
     myfile: new FormControl(''),
     userName: new FormControl(''),
+    customLinks: new FormArray([]),
   });
 
   public deleteForm: FormGroup = new FormGroup({
@@ -197,6 +222,11 @@ export class ClientsComponent implements OnInit {
     this.appendOptional(formData, 'myfile', this.createForm.get('myfile')?.value);
     this.appendOptional(formData, 'userName', this.createForm.get('userName')?.value);
 
+    const customLinks = this.customLinksPayload(this.createForm);
+    if (customLinks.length) {
+      formData.append('customLinks', JSON.stringify(customLinks));
+    }
+
     let backendResponse: any = {};
     this.clientService.addClient(formData).subscribe({
       next: (data) => {
@@ -215,6 +245,7 @@ export class ClientsComponent implements OnInit {
 
         // reset the form and close the modal
         this.createForm.reset();
+        this.customLinksOf(this.createForm).clear();
         this.file = null;
 
         // limpiar también el input file (su valor del DOM no lo toca reset())
@@ -305,7 +336,7 @@ export class ClientsComponent implements OnInit {
     const client = this.clients[index];
 
     // set the values to the form
-    this.updateForm.setValue({
+    this.updateForm.patchValue({
       userId: client.userId,
       firtsName: client.firtsName,
       lastName: client.lastName,
@@ -330,7 +361,77 @@ export class ClientsComponent implements OnInit {
       myfile: client.myfile,
       userName: client.userName,
     });
+
+    this.setCustomLinks(this.updateForm, client.customLinks ?? []);
+
     return;
+  }
+
+  /** Devuelve el FormArray de enlaces personalizados de un formulario. */
+  customLinksOf(form: FormGroup): FormArray {
+    return form.get('customLinks') as FormArray;
+  }
+
+  /** Agrega una fila de enlace (máximo 5). */
+  addCustomLink(form: FormGroup) {
+    if (this.customLinksOf(form).length >= 5) {
+      return;
+    }
+
+    this.customLinksOf(form).push(this.newCustomLink());
+  }
+
+  /** Quita una fila de enlace. */
+  removeCustomLink(form: FormGroup, index: number) {
+    this.customLinksOf(form).removeAt(index);
+  }
+
+  /** Mueve una fila hacia arriba (-1) o hacia abajo (1). */
+  moveCustomLink(form: FormGroup, index: number, direction: -1 | 1) {
+    const links = this.customLinksOf(form);
+    const target = index + direction;
+
+    if (target < 0 || target >= links.length) {
+      return;
+    }
+
+    const control = links.at(index);
+    links.removeAt(index);
+    links.insert(target, control);
+  }
+
+  private newCustomLink(link?: any): FormGroup {
+    return new FormGroup({
+      title: new FormControl(link?.title ?? '', Validators.required),
+      description: new FormControl(link?.description ?? ''),
+      url: new FormControl(link?.url ?? '', [
+        Validators.required,
+        httpUrlValidator,
+      ]),
+    });
+  }
+
+  private setCustomLinks(form: FormGroup, links: any[]) {
+    const array = this.customLinksOf(form);
+    array.clear();
+
+    (Array.isArray(links) ? links : []).forEach((link) => {
+      array.push(this.newCustomLink(link));
+    });
+  }
+
+  private customLinksPayload(form: FormGroup) {
+    return this.customLinksOf(form).controls
+      .map((control) => {
+        const value = control.value;
+
+        return {
+          title: `${value.title ?? ''}`.trim(),
+          description: `${value.description ?? ''}`.trim(),
+          url: `${value.url ?? ''}`.trim(),
+        };
+      })
+      .filter((link) => link.title || link.url);
   }
 
   // update a client
@@ -368,6 +469,10 @@ export class ClientsComponent implements OnInit {
       this.appendOptional(formData, 'myfile', this.updateForm.get('myfile')?.value);
       this.appendOptional(formData, 'userName', this.updateForm.get('userName')?.value);
 
+      const customLinks = this.customLinksPayload(this.updateForm);
+      // Se envía siempre (aunque sea []) para poder borrar todos los enlaces
+      formData.append('customLinks', JSON.stringify(customLinks));
+
       this.clientService.updateClient(formData, id).subscribe((data) => {
         backendResponse = data;
 
@@ -385,11 +490,13 @@ export class ClientsComponent implements OnInit {
 
         // reset the form and the file
         this.updateForm.reset();
+        this.customLinksOf(this.updateForm).clear();
         this.file = null;  
       });
       return;
     }else{
       // en caso de que este sin archivo soolo enviamos el client
+    client.customLinks = this.customLinksPayload(this.updateForm);
     this.clientService.updateClient(client, id).subscribe((data) => {
       backendResponse = data;
 
@@ -407,6 +514,7 @@ export class ClientsComponent implements OnInit {
 
       // reset the form
       this.updateForm.reset();
+      this.customLinksOf(this.updateForm).clear();
       return;
     });
     }

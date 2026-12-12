@@ -409,6 +409,102 @@ Example usage:
             />
           </div>
 
+          <div class="form-group col-12">
+            <div class="d-flex justify-content-between align-items-center">
+              <b>Enlaces personalizados</b>
+              <button
+                type="button"
+                class="btn btn-secondary btn-sm"
+                (click)="addCustomLink(createForm)"
+                [disabled]="customLinksOf(createForm).length >= 5"
+              >
+                + Agregar enlace
+              </button>
+            </div>
+            <small class="text-muted d-block mb-2">
+              Máximo 5 enlaces. El título es obligatorio; la descripción es
+              opcional.
+            </small>
+
+            <div formArrayName="customLinks">
+              @for (link of customLinksOf(createForm).controls; track link) {
+              <div
+                class="row g-2 align-items-end border rounded p-2 my-2"
+                [formGroupName]="$index"
+              >
+                <div class="col-12 col-sm-3">
+                  <label [for]="'linkTitleAdd' + $index"><b>Título</b></label>
+                  <input
+                    [id]="'linkTitleAdd' + $index"
+                    formControlName="title"
+                    type="text"
+                    class="form-control"
+                    maxlength="40"
+                    placeholder="Mi tienda"
+                  />
+                </div>
+                <div class="col-12 col-sm-3">
+                  <label [for]="'linkDescAdd' + $index"
+                    ><b>Descripción</b></label
+                  >
+                  <input
+                    [id]="'linkDescAdd' + $index"
+                    formControlName="description"
+                    type="text"
+                    class="form-control"
+                    maxlength="80"
+                    placeholder="Compra online"
+                  />
+                </div>
+                <div class="col-12 col-sm-4">
+                  <label [for]="'linkUrlAdd' + $index"><b>URL</b></label>
+                  <input
+                    [id]="'linkUrlAdd' + $index"
+                    formControlName="url"
+                    type="text"
+                    class="form-control"
+                    placeholder="https://..."
+                  />
+                  @if (customLinksOf(createForm).at($index).get('url')?.invalid &&
+                  customLinksOf(createForm).at($index).get('url')?.touched) {
+                  <div class="text-danger small">
+                    Escribe una URL válida (http/https).
+                  </div>
+                  }
+                </div>
+                <div class="col-12 col-sm-2 d-flex gap-1 linkActions">
+                  <button
+                    type="button"
+                    class="btn btn-light btn-sm"
+                    title="Subir"
+                    (click)="moveCustomLink(createForm, $index, -1)"
+                    [disabled]="$index === 0"
+                  >
+                    ↑
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-light btn-sm"
+                    title="Bajar"
+                    (click)="moveCustomLink(createForm, $index, 1)"
+                    [disabled]="$index === customLinksOf(createForm).length - 1"
+                  >
+                    ↓
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-danger btn-sm"
+                    title="Quitar"
+                    (click)="removeCustomLink(createForm, $index)"
+                  >
+                    ✕
+                  </button>
+                </div>
+              </div>
+              }
+            </div>
+          </div>
+
           <div class="modal-footer col-12">
             <button
               type="button"
@@ -725,6 +821,102 @@ Example usage:
               id="userNameUpdate"
               placeholder="Alexander_J_Figueredo"
             />
+          </div>
+
+          <div class="form-group col-12">
+            <div class="d-flex justify-content-between align-items-center">
+              <b>Enlaces personalizados</b>
+              <button
+                type="button"
+                class="btn btn-secondary btn-sm"
+                (click)="addCustomLink(updateForm)"
+                [disabled]="customLinksOf(updateForm).length >= 5"
+              >
+                + Agregar enlace
+              </button>
+            </div>
+            <small class="text-muted d-block mb-2">
+              Máximo 5 enlaces. El título es obligatorio; la descripción es
+              opcional.
+            </small>
+
+            <div formArrayName="customLinks">
+              @for (link of customLinksOf(updateForm).controls; track link) {
+              <div
+                class="row g-2 align-items-end border rounded p-2 my-2"
+                [formGroupName]="$index"
+              >
+                <div class="col-12 col-sm-3">
+                  <label [for]="'linkTitleUpdate' + $index"><b>Título</b></label>
+                  <input
+                    [id]="'linkTitleUpdate' + $index"
+                    formControlName="title"
+                    type="text"
+                    class="form-control"
+                    maxlength="40"
+                    placeholder="Mi tienda"
+                  />
+                </div>
+                <div class="col-12 col-sm-3">
+                  <label [for]="'linkDescUpdate' + $index"
+                    ><b>Descripción</b></label
+                  >
+                  <input
+                    [id]="'linkDescUpdate' + $index"
+                    formControlName="description"
+                    type="text"
+                    class="form-control"
+                    maxlength="80"
+                    placeholder="Compra online"
+                  />
+                </div>
+                <div class="col-12 col-sm-4">
+                  <label [for]="'linkUrlUpdate' + $index"><b>URL</b></label>
+                  <input
+                    [id]="'linkUrlUpdate' + $index"
+                    formControlName="url"
+                    type="text"
+                    class="form-control"
+                    placeholder="https://..."
+                  />
+                  @if (customLinksOf(updateForm).at($index).get('url')?.invalid &&
+                  customLinksOf(updateForm).at($index).get('url')?.touched) {
+                  <div class="text-danger small">
+                    Escribe una URL válida (http/https).
+                  </div>
+                  }
+                </div>
+                <div class="col-12 col-sm-2 d-flex gap-1 linkActions">
+                  <button
+                    type="button"
+                    class="btn btn-light btn-sm"
+                    title="Subir"
+                    (click)="moveCustomLink(updateForm, $index, -1)"
+                    [disabled]="$index === 0"
+                  >
+                    ↑
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-light btn-sm"
+                    title="Bajar"
+                    (click)="moveCustomLink(updateForm, $index, 1)"
+                    [disabled]="$index === customLinksOf(updateForm).length - 1"
+                  >
+                    ↓
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-danger btn-sm"
+                    title="Quitar"
+                    (click)="removeCustomLink(updateForm, $index)"
+                  >
+                    ✕
+                  </button>
+                </div>
+              </div>
+              }
+            </div>
           </div>
 
           <div class="modal-footer">

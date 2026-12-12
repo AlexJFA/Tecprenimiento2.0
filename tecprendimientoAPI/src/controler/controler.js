@@ -1,6 +1,7 @@
 const { PrismaClient } = require("@prisma/client");
 const prisma = new PrismaClient();
 const path = require("path");
+const { parseCustomLinks } = require("../utils/customLinks");
 const modelClient = require("../model/modelClient.js");
 const modelCards = require("../model/modelCards.js");
 const modelComponent = require("../model/modelComponent.js");
@@ -238,6 +239,11 @@ const controler = {
             map: parseOptional(client.map),
             myfile: parseOptional(client.myfile),
             userName: parseOptional(client.userName),
+            // Solo se actualiza si el body trae el campo (compatibilidad con
+            // clientes/peticiones antiguas que no lo envían).
+            ...(Object.prototype.hasOwnProperty.call(client, "customLinks")
+              ? { customLinks: parseCustomLinks(client.customLinks) }
+              : {}),
           },
         })
         .then((result) => {
