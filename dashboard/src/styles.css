@@ -27,3 +27,44 @@
   font-family: "Abel", sans-serif;
   /* background-color: var(--blue); */
 }
+
+/* Botones con la paleta del sitio.
+   Bootstrap usa azul por defecto en hover, active y focus; aquí se reemplaza
+   por los tonos de la marca para que ningún botón se salga de la paleta. */
+.btn-primary,
+.btn-secondary {
+  --bs-btn-bg: var(--blue);
+  --bs-btn-border-color: var(--blue);
+  --bs-btn-hover-bg: #16303f;
+  --bs-btn-hover-border-color: #16303f;
+  --bs-btn-active-bg: #102431;
+  --bs-btn-active-border-color: #102431;
+  --bs-btn-disabled-bg: var(--blue);
+  --bs-btn-disabled-border-color: var(--blue);
+  --bs-btn-focus-shadow-rgb: 28, 59, 77;
+}
+
+.btn-primary,
+.btn-secondary {
+  --bs-btn-color: #ffffff;
+  --bs-btn-hover-color: #ffffff;
+  --bs-btn-active-color: #ffffff;
+  --bs-btn-disabled-color: #ffffff;
+}
+
+/* El foco de los campos también usa la paleta (Bootstrap lo pinta de azul) */
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 0.2rem rgba(28, 59, 77, 0.25);
+}
+
+/* Los botones deshabilitados usan el gris de la paleta en vez del azul
+   translúcido que deja Bootstrap al aplicar opacidad sobre el color base. */
+.btn:disabled,
+.btn.disabled {
+  background-color: var(--gray) !important;
+  border-color: var(--gray) !important;
+  color: #ffffff !important;
+  opacity: 1;
+}
