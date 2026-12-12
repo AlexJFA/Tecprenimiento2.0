@@ -34,7 +34,8 @@ export class WhatsappComponent implements OnInit {
     // );
     // console.log(this.PropertyClient);
     this.forma = this.clientCard.avatarStyle;
-    this.phone = this.whatsapp;
+    // wa.me solo acepta dígitos, sin espacios, guiones ni paréntesis
+    this.phone = `${this.whatsapp ?? ''}`.replace(/\D/g, '');
     // this.phone = this.PropertyClient.phone;
     this.color = this.clientCard.colorFontButtons
     this.backgroundColor = this.clientCard.colorButtons

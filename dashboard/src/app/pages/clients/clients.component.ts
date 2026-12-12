@@ -40,6 +40,8 @@ export class ClientsComponent implements OnInit {
     lastName: new FormControl('', Validators.required),
     email: new FormControl('', [Validators.required, Validators.email]),
     phone: new FormControl('', Validators.required),
+    phone2: new FormControl(''),
+    phone3: new FormControl(''),
     instagram: new FormControl(''),
     linkedin: new FormControl(''),
     website: new FormControl(''),
@@ -63,6 +65,8 @@ export class ClientsComponent implements OnInit {
     lastName: new FormControl(''),
     email: new FormControl(''),
     phone: new FormControl(''),
+    phone2: new FormControl(''),
+    phone3: new FormControl(''),
     instagram: new FormControl(''),
     linkedin: new FormControl(''),
     website: new FormControl(''),
@@ -172,6 +176,8 @@ export class ClientsComponent implements OnInit {
     formData.append('lastName', this.createForm.get('lastName')?.value);
     formData.append('email', this.createForm.get('email')?.value);
     formData.append('phone', this.createForm.get('phone')?.value);
+    this.appendOptional(formData, 'phone2', this.createForm.get('phone2')?.value);
+    this.appendOptional(formData, 'phone3', this.createForm.get('phone3')?.value);
     this.appendOptional(formData, 'instagram', this.createForm.get('instagram')?.value);
     this.appendOptional(formData, 'linkedin', this.createForm.get('linkedin')?.value);
     this.appendOptional(formData, 'website', this.createForm.get('website')?.value);
@@ -305,6 +311,8 @@ export class ClientsComponent implements OnInit {
       lastName: client.lastName,
       email: client.email,
       phone: client.phone,
+      phone2: client.phone2,
+      phone3: client.phone3,
       instagram: client.instagram,
       linkedin: client.linkedin,
       website: client.website,
@@ -338,6 +346,8 @@ export class ClientsComponent implements OnInit {
       formData.append('lastName', this.updateForm.get('lastName')?.value);
       formData.append('email', this.updateForm.get('email')?.value);
       formData.append('phone', this.updateForm.get('phone')?.value);
+      this.appendOptional(formData, 'phone2', this.updateForm.get('phone2')?.value);
+      this.appendOptional(formData, 'phone3', this.updateForm.get('phone3')?.value);
       this.appendOptional(formData, 'instagram', this.updateForm.get('instagram')?.value);
       this.appendOptional(formData, 'linkedin', this.updateForm.get('linkedin')?.value);
       this.appendOptional(formData, 'website', this.updateForm.get('website')?.value);

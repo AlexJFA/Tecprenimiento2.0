@@ -220,6 +220,8 @@ const controler = {
             // country: client.country,
             email: client.email,
             phone: client.phone,
+            phone2: parseOptional(client.phone2),
+            phone3: parseOptional(client.phone3),
             instagram: parseOptional(client.instagram),
             linkedin: parseOptional(client.linkedin),
             website: parseOptional(client.website),

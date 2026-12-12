@@ -97,6 +97,8 @@ const modelClient = {
         // country: dataClient.country,
         email: dataClient.email,
         phone: dataClient.phone,
+        phone2: parseOptional(dataClient.phone2),
+        phone3: parseOptional(dataClient.phone3),
         instagram: parseOptional(dataClient.instagram),
         linkedin: parseOptional(dataClient.linkedin),
         website: parseOptional(dataClient.website),

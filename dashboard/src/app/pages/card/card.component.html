@@ -61,6 +61,22 @@
         <app-phone [clientCard]="clientCard" [phone]="item.phone"></app-phone>
         }
 
+        @if(item.phone2){
+        <app-phone
+          [clientCard]="clientCard"
+          [phone]="item.phone2"
+          label="Teléfono 2"
+        ></app-phone>
+        }
+
+        @if(item.phone3){
+        <app-phone
+          [clientCard]="clientCard"
+          [phone]="item.phone3"
+          label="Teléfono 3"
+        ></app-phone>
+        }
+
         <!-- website --------------------------------------------------->
         @if(item.website){
         <!-- {{propertyClientFilter.website}} -->

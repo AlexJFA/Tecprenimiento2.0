@@ -103,7 +103,13 @@ Example usage:
           <td>{{ client.firtsName }}</td>
           <td>{{ client.lastName }}</td>
           <td>{{ client.email }}</td>
-          <td>{{ client.phone }}</td>
+          <td>
+            {{ client.phone }} @if(client.phone2){
+            <div class="small text-muted">{{ client.phone2 }}</div>
+            } @if(client.phone3){
+            <div class="small text-muted">{{ client.phone3 }}</div>
+            }
+          </td>
           <td>{{ client.instagram }}</td>
           <td>{{ client.linkedin }}</td>
           <td>{{ client.website }}</td>
@@ -223,6 +229,34 @@ Example usage:
               id="phoneAddClient"
               placeholder="Ejemplo 931 760 000"
               required
+            />
+          </div>
+
+          <div class="form-group col-12 col-sm-6">
+            <label for="phone2AddClient"
+              ><b>Teléfono 2</b>
+              <span class="text-muted">(opcional)</span></label
+            >
+            <input
+              formControlName="phone2"
+              type="text"
+              class="form-control"
+              id="phone2AddClient"
+              placeholder="Ejemplo 931 760 001"
+            />
+          </div>
+
+          <div class="form-group col-12 col-sm-6">
+            <label for="phone3AddClient"
+              ><b>Teléfono 3</b>
+              <span class="text-muted">(opcional)</span></label
+            >
+            <input
+              formControlName="phone3"
+              type="text"
+              class="form-control"
+              id="phone3AddClient"
+              placeholder="Ejemplo 931 760 002"
             />
           </div>
           <div class="form-group col-12 col-sm-6">
@@ -501,6 +535,34 @@ Example usage:
               class="form-control"
               id="phoneUpdate"
               placeholder="Ejemplo 931 760 000"
+            />
+          </div>
+
+          <div class="form-group col-12 col-sm-6">
+            <label for="phone2Update"
+              ><b>Teléfono 2</b>
+              <span class="text-muted">(opcional)</span></label
+            >
+            <input
+              formControlName="phone2"
+              type="text"
+              class="form-control"
+              id="phone2Update"
+              placeholder="Ejemplo 931 760 001"
+            />
+          </div>
+
+          <div class="form-group col-12 col-sm-6">
+            <label for="phone3Update"
+              ><b>Teléfono 3</b>
+              <span class="text-muted">(opcional)</span></label
+            >
+            <input
+              formControlName="phone3"
+              type="text"
+              class="form-control"
+              id="phone3Update"
+              placeholder="Ejemplo 931 760 002"
             />
           </div>
           <div class="form-group col-12 col-sm-6">

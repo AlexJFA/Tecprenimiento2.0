@@ -27,6 +27,8 @@ const validatorDataCrudCreate = [
   check("lastName").exists().not().isEmpty(),
   check("email").exists().not().isEmpty().isEmail(),
   check("phone").exists().not().isEmpty(),
+  check("phone2").optional({ checkFalsy: true }).isLength({ max: 30 }),
+  check("phone3").optional({ checkFalsy: true }).isLength({ max: 30 }),
   (req, res, next) => {
      validation(req, res, next);
   }

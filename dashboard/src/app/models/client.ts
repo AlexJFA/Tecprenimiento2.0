@@ -24,6 +24,8 @@ export class Client {
     public map: string,
     public myfile: string,
     public userName: string,
+    public phone2?: string,
+    public phone3?: string,
 
   ) {}
 }

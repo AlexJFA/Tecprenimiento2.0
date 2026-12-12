@@ -27,7 +27,7 @@ export class SocialbtnComponent implements OnInit {
   @Input() clientCard: TecCard | any;
   @Input() btnComponents: any;
 
-  public whatsapp?: string;
+  public whatsapps: string[] = [];
   public linkedin?: string;
   public facebook?: string;
   public instagram?: string;
@@ -43,10 +43,6 @@ export class SocialbtnComponent implements OnInit {
     // recorremos el objeto btnComponents y obtenemos el valor de cada componente
     Object.keys(this.btnComponents).forEach((key) => {
       const value = this.btnComponents[key];
-      // console.log(key);
-      if (value.phone) {
-        this.whatsapp = value.phone;
-      }
 
       if (value.linkedin) {
         this.linkedin = value.linkedin;
@@ -69,7 +65,19 @@ export class SocialbtnComponent implements OnInit {
 
     });
 
-    // console.log(this.whatsapp, this.linkedin, this.facebook, this.instagram, this.twitter_x);
+    // Un botón de WhatsApp por cada teléfono (phone, phone2, phone3)
+    const phoneFields = ['phone', 'phone2', 'phone3'];
+    const numbers = phoneFields
+      .map(
+        (field) =>
+          this.btnComponents.find((item: any) => item?.[field])?.[field]
+      )
+      .filter((value: any) => !!value)
+      .map((value: any) => `${value}`.trim());
+
+    this.whatsapps = [...new Set(numbers)];
+
+    // console.log(this.whatsapps, this.linkedin, this.facebook, this.instagram, this.twitter_x);
     // console.log(this.btnComponents);
 
     // this.whatsapp = this.allComponents.find(

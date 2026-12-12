@@ -32,6 +32,8 @@ model Client {
   lastName  String
   description String?
   phone     String
+  phone2    String?
+  phone3    String?
   linkedin  String?
   instagram String?
   x         String?

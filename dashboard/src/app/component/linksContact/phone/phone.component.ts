@@ -14,6 +14,7 @@ export class PhoneComponent implements OnInit {
   // @Input() PropertyClient: any;
   @Input() clientCard: TecCard | any;
   @Input() phone: any;
+  @Input() label: string = 'Teléfono';
   
   public forma?: string 
   // public phone?: string;

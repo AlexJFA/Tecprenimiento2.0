@@ -1,9 +1,6 @@
 <!-- whatsapp -->
-@if (whatsapp) {
-<app-whatsapp
-  [clientCard]="clientCard"
-  [whatsapp]="this.whatsapp"
-></app-whatsapp>
+@for (number of whatsapps; track number) {
+<app-whatsapp [clientCard]="clientCard" [whatsapp]="number"></app-whatsapp>
 }
 
 <!-- linkedin -->

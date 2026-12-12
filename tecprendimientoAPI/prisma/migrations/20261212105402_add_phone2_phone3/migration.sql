@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE `client` ADD COLUMN `phone2` VARCHAR(191) NULL,
+    ADD COLUMN `phone3` VARCHAR(191) NULL;
