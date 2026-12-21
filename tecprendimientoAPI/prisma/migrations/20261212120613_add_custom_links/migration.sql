@@ -1,2 +1,2 @@
 -- AlterTable
-ALTER TABLE `client` ADD COLUMN `customLinks` JSON NULL;
+ALTER TABLE `Client` ADD COLUMN `customLinks` JSON NULL;
