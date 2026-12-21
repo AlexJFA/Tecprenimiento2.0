@@ -19,7 +19,7 @@ param(
     # IP o host del VPS (solo necesario con -Ship)
     [string]$Server = "",
 
-    [string]$User = "ubuntu",
+    [string]$User = "ec2-user",
 
     # Ruta al .pem de Lightsail
     [string]$KeyPath = "..\TecprendimientoLS.pem",
@@ -47,8 +47,18 @@ Push-Location $repo
 function Invoke-Checked {
     param([string]$Exe, [string[]]$Arguments)
     Write-Host "> $Exe $($Arguments -join ' ')" -ForegroundColor DarkGray
-    & $Exe @Arguments
-    if ($LASTEXITCODE -ne 0) { throw "Fallo al ejecutar: $Exe" }
+    # docker/scp escriben progreso y avisos por stderr: con ErrorActionPreference
+    # en Stop eso aborta el script aunque el comando termine bien.
+    $prev = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    try {
+        & $Exe @Arguments
+        $code = $LASTEXITCODE
+    }
+    finally {
+        $ErrorActionPreference = $prev
+    }
+    if ($code -ne 0) { throw "Fallo al ejecutar: $Exe" }
 }
 
 try {
@@ -96,8 +106,10 @@ try {
     Invoke-Checked scp @("-i", $KeyPath, "-o", "StrictHostKeyChecking=accept-new", $gz, "${target}:/tmp/")
 
     Write-Host "`n==> Cargando imagenes en el VPS" -ForegroundColor Cyan
+    # El .tar.gz es un tar que envuelve al tar de docker save: se extrae el
+    # miembro interno a stdout (-O) y eso se le pasa a docker load.
     Invoke-Checked ssh @("-i", $KeyPath, "-o", "StrictHostKeyChecking=accept-new", $target,
-        "gunzip -c /tmp/$name | docker load")
+        "tar -xzf /tmp/$name -O | docker load")
 
     Write-Host "`nListo. Imagenes disponibles en $target" -ForegroundColor Green
     Write-Host "Verifica con: ssh -i $KeyPath $target 'docker images tecprendimiento'" -ForegroundColor Yellow

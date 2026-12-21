@@ -56,15 +56,15 @@ Para traer el dump y las imágenes subidas desde el VPS:
 ```bash
 # en el VPS
 cd ~/TecPrendimientoCompose
-docker compose exec -T tecprendimiento-db \
+docker-compose exec -T tecprendimiento-db \
   sh -c 'exec mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --single-transaction --routines --triggers "$MYSQL_DATABASE"' > ~/v1.sql
 tar -czf ~/uploads.tgz -C data uploads
 ```
 
 ```powershell
 # en tu PC
-scp -i ..\TecprendimientoLS.pem ubuntu@<IP>:~/v1.sql .
-scp -i ..\TecprendimientoLS.pem ubuntu@<IP>:~/uploads.tgz .
+scp -i ..\TecprendimientoLS.pem ec2-user@<IP>:~/v1.sql .
+scp -i ..\TecprendimientoLS.pem ec2-user@<IP>:~/uploads.tgz .
 tar -xzf .\uploads.tgz -C .\data-local\
 ```
 
@@ -91,7 +91,7 @@ Si prefieres separar los pasos, ejecútalo sin `-Ship` y copia el `.tar.gz`
 manualmente:
 
 ```bash
-gunzip -c /tmp/tecprendimiento-v2.tar.gz | docker load
+tar -xzf /tmp/tecprendimiento-v2.tar.gz -O | docker load
 docker images tecprendimiento
 ```
 
@@ -104,24 +104,28 @@ necesitas el compose y los `.env`.
 
 ```bash
 # en tu PC
-ssh -i ..\TecprendimientoLS.pem ubuntu@<IP> `
+ssh -i ..\TecprendimientoLS.pem ec2-user@<IP> `
   "mkdir -p ~/tecprendimiento-v2/tecprendimientoAPI"
 
 scp -i ..\TecprendimientoLS.pem `
-  docker-compose.swap.yml .env ubuntu@<IP>:~/tecprendimiento-v2/
-scp -i ..\TecprendimientoLS.pem `
-  tecprendimientoAPI\.env ubuntu@<IP>:~/tecprendimiento-v2/tecprendimientoAPI/
+  docker-compose.swap.yml ec2-user@<IP>:~/tecprendimiento-v2/
+# OJO: no subir los .env locales (tienen claves de desarrollo).
+# En el VPS se copian los .env reales de v1 y se agregan las claves del swap.
 ```
 
 ```bash
 # en el VPS
 cd ~/tecprendimiento-v2
+# usar los .env reales de v1 (no subir los .env locales de desarrollo)
+cp ~/TecPrendimientoCompose/.env .env
+cp ~/TecPrendimientoCompose/tecprendimientoAPI/.env tecprendimientoAPI/.env
 cat >> .env <<'EOF'
 IMAGE_TAG=v2
-# datos y certificados REALES de v1 (no se copian)
-DATA_DIR=/home/ubuntu/TecPrendimientoCompose/data
-LETSENCRYPT_DIR=/home/ubuntu/TecPrendimientoCompose/letsencrypt
+DATA_DIR=/home/ec2-user/TecPrendimientoCompose/data
+LETSENCRYPT_DIR=/home/ec2-user/TecPrendimientoCompose/letsencrypt
+PUBLIC_API_URL=https://api.tecprendimiento.com
 EOF
+echo "MIGRATION_MODE=auto" >> tecprendimientoAPI/.env
 ```
 
 > `DATA_DIR` y `LETSENCRYPT_DIR` apuntan a v1 a propósito: la base no se copia y
@@ -139,7 +143,7 @@ Antes de tocar nada:
 
 ```bash
 cd ~/TecPrendimientoCompose
-docker compose exec -T tecprendimiento-db \
+docker-compose exec -T tecprendimiento-db \
   sh -c 'exec mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --single-transaction --routines --triggers "$MYSQL_DATABASE"' \
   > ~/backup-$(date +%F-%H%M).sql
 ls -lh ~/backup-*.sql
@@ -150,14 +154,14 @@ Corte:
 ```bash
 # 1) bajar v1 (SIN -v: los datos quedan intactos en data/)
 cd ~/TecPrendimientoCompose
-docker compose down
+docker-compose down
 
 # 2) subir v2 con las imagenes ya construidas
 cd ~/tecprendimiento-v2
-docker compose -p tecprendimiento-v2 -f docker-compose.swap.yml up -d
+docker-compose -p tecprendimiento-v2 -f docker-compose.swap.yml up -d
 
 # 3) ver la migracion y el arranque
-docker compose -p tecprendimiento-v2 -f docker-compose.swap.yml logs -f tecprendimiento-api
+docker-compose -p tecprendimiento-v2 -f docker-compose.swap.yml logs -f tecprendimiento-api
 ```
 
 Verificación:
@@ -176,11 +180,11 @@ docker stats --no-stream
 ```bash
 # 1) apagar v2
 cd ~/tecprendimiento-v2
-docker compose -p tecprendimiento-v2 -f docker-compose.swap.yml down
+docker-compose -p tecprendimiento-v2 -f docker-compose.swap.yml down
 
 # 2) volver a v1
 cd ~/TecPrendimientoCompose
-docker compose up -d
+docker-compose up -d
 ```
 
 Si la migración nueva dejó el esquema incompatible con v1, restaura el dump
@@ -188,10 +192,10 @@ Si la migración nueva dejó el esquema incompatible con v1, restaura el dump
 
 ```bash
 cd ~/TecPrendimientoCompose
-docker compose up -d tecprendimiento-db
-cat ~/backup-XXXX.sql | docker compose exec -T tecprendimiento-db \
+docker-compose up -d tecprendimiento-db
+cat ~/backup-XXXX.sql | docker-compose exec -T tecprendimiento-db \
   sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE"'
-docker compose up -d
+docker-compose up -d
 ```
 
 Y si algo salió muy mal, restaurar el snapshot de Lightsail deja todo como
@@ -219,6 +223,9 @@ La instancia vieja no recibe carga extra y puedes apagarla unos días después.
 
 ## Puntos finos
 
+> En este VPS el comando es `docker-compose` (binario v2.29.2); no esta instalado
+> el plugin `docker compose`. En tu PC con Docker Desktop si se usa `docker compose`.
+
 - **`KEYSECRET`**: copia el `.env` real, no el de ejemplo. Si cambia, todos los
   usuarios pierden la sesión.
 - **MySQL**: mantén `mysql:8.0` a ambos lados. Cambiar de versión mayor requiere
@@ -231,7 +238,7 @@ La instancia vieja no recibe carga extra y puedes apagarla unos días después.
   necesitas un cliente externo, usa un túnel SSH.
 - **Si el cambio es solo de frontends** (sin migraciones), puedes hacer un
   despliegue por servicio: cargar la imagen y
-  `docker compose -p ... up -d landing dashboard`. Sin downtime de la API ni de
+  `docker-compose -p ... up -d landing dashboard`. Sin downtime de la API ni de
   la base.
 - **Mayusculas en las migraciones (clave)**: la tabla se llama `Client` (con
   mayuscula). En el VPS MySQL usa `lower_case_table_names=0`, asi que un

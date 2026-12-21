@@ -31,7 +31,7 @@ restaurarlas. Cubre el backup automático del VPS y el backup manual a tu PC.
 
 ```
 /home/ec2-user/
-├── TecPrendimientoCompose/          # proyecto (docker compose)
+├── TecPrendimientoCompose/          # proyecto v1 (abajo; conserva data y letsencrypt)
 │   ├── data/
 │   │   ├── tecprendimiento-db/      # datos de MySQL
 │   │   └── uploads/                 # fotos (78 archivos, 8.6 MB)
@@ -45,6 +45,11 @@ restaurarlas. Cubre el backup automático del VPS y el backup manual a tu PC.
     ├── backup.log
     └── backup.log.old
 ```
+
+> Desde 2026-12-21 el stack activo es `~/tecprendimiento-v2`
+> (`docker-compose.swap.yml`, proyecto `tecprendimiento-v2`).
+> `~/TecPrendimientoCompose` queda como v1 apagada para rollback. Ambos usan
+> los mismos `data/` y `letsencrypt/`.
 
 ### Tu PC
 
@@ -266,17 +271,17 @@ Restaurar **pisa** los datos actuales. Hacé un backup del estado actual antes.
 
 ```bash
 # 1. bajar la API para que nadie escriba mientras se restaura
-cd /home/ec2-user/TecPrendimientoCompose
-docker compose stop tecprendimiento-api
+cd /home/ec2-user/tecprendimiento-v2
+docker-compose -p tecprendimiento-v2 -f docker-compose.swap.yml stop tecprendimiento-api
 
 # 2. restaurar
 DB=$(docker ps --format '{{.Names}}' | grep -m1 tecprendimiento-db)
-gunzip -c ~/backups/db/db-20261121-0320.sql.gz | \
+gunzip -c ~/backups/db/db-20261221-0131.sql.gz | \
   docker exec -i "$DB" sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE"'
 
 # 3. volver a levantar
-docker compose start tecprendimiento-api
-docker compose logs -f tecprendimiento-api
+docker-compose -p tecprendimiento-v2 -f docker-compose.swap.yml start tecprendimiento-api
+docker-compose -p tecprendimiento-v2 -f docker-compose.swap.yml logs -f tecprendimiento-api
 ```
 
 ### 5.2 Fotos en el VPS
@@ -359,8 +364,8 @@ Contenido verificado de la base: **6 tablas** (`Administrators` 2,
 | `UNPROTECTED PRIVATE KEY FILE` | permisos del `.pem` | los dos `icacls` de la sección 4.1 |
 | `la ejecución de scripts está deshabilitada` | política de PowerShell | `Set-ExecutionPolicy -Scope Process Bypass -Force` |
 | El backup no aparece en la hora prevista | cron en UTC | ver sección 3.2 |
-| `ERROR: no encontre el contenedor de MySQL` | el stack está caído | `cd ~/TecPrendimientoCompose && docker compose up -d` |
-| `ERROR: el dump quedo incompleto` | MySQL se reinició o disco lleno | revisar `docker compose logs tecprendimiento-db` y `df -h` |
+| `ERROR: no encontre el contenedor de MySQL` | el stack está caído | `cd ~/tecprendimiento-v2 && docker-compose -p tecprendimiento-v2 -f docker-compose.swap.yml up -d` |
+| `ERROR: el dump quedo incompleto` | MySQL se reinició o disco lleno | revisar `docker-compose -p tecprendimiento-v2 -f docker-compose.swap.yml logs tecprendimiento-db` y `df -h` |
 | `El SHA256 no coincide` | descarga cortada | volver a ejecutar el script |
 | `mysqldump: [Warning] Using a password...` | normal | es solo un aviso, no un error |
 | `Access denied for user 'root'` al importar en local | MySQL todavía inicializando | esperar a `ready for connections` |
@@ -380,7 +385,7 @@ Contenido verificado de la base: **6 tablas** (`Administrators` 2,
    restauró es una promesa, no un backup.
 4. **Secretos**: `.env` y `tecprendimientoAPI/.env` no están en ningún backup.
    Guardalos en un lugar seguro.
-5. **Nunca** ejecutar `docker compose down -v`: borra el volumen de MySQL.
+5. **Nunca** ejecutar `docker-compose down -v`: borra el volumen de MySQL.
 6. **Rotar** la contraseña de la base y las credenciales que hayan circulado por
    chat o estén en `credenciales de proyecto Tec-prendimiento.txt`.
 
