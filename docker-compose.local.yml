@@ -1,0 +1,66 @@
+# ==============================================================================
+# docker-compose.local.yml
+# Validacion en tu PC (Docker Desktop). Construye las imagenes en local, NO usa
+# Traefik ni TLS y publica puertos altos para no chocar con nada.
+#
+#   docker compose -f docker-compose.local.yml up -d --build
+#
+#   Dashboard : http://localhost:8081
+#   Landing   : http://localhost:8080
+#   API       : http://localhost:3001
+#   MySQL     : localhost:3307
+#
+# Para probar con datos reales, antes de arrancar:
+#   docker compose -f docker-compose.local.yml up -d tecprendimiento-db
+#   cat /tmp/v1.sql | docker compose -f docker-compose.local.yml exec -T tecprendimiento-db \
+#     sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE"'
+#   docker compose -f docker-compose.local.yml up -d --build
+# ==============================================================================
+
+services:
+  tecprendimiento-db:
+    image: mysql:8.0
+    ports:
+      - "3307:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    volumes:
+      - ./data-local/mysql:/var/lib/mysql
+    restart: unless-stopped
+
+  tecprendimiento-api:
+    build:
+      context: ./tecprendimientoAPI
+      dockerfile: Dockerfile
+    env_file:
+      - ./tecprendimientoAPI/.env
+    environment:
+      DATABASE_URL: mysql://${MYSQL_USER}:${MYSQL_PASSWORD}@tecprendimiento-db:3306/${MYSQL_DATABASE}
+      PUBLIC_API_URL: http://localhost:3001
+    ports:
+      - "3001:3000"
+    volumes:
+      - ./data-local/uploads:/app/src/uploads
+    restart: unless-stopped
+
+  landing:
+    build:
+      context: ./tecprendimiento
+      dockerfile: Dockerfile
+    ports:
+      - "8080:80"
+    restart: unless-stopped
+
+  dashboard:
+    build:
+      context: ./dashboard
+      dockerfile: Dockerfile
+      args:
+        # El bundle compilado habla con la API local
+        API_URL: http://localhost:3001/
+    ports:
+      - "8081:80"
+    restart: unless-stopped

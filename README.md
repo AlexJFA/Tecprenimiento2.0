@@ -240,3 +240,9 @@ backend; ya no aparece "undefined" en la alerta.
 - La API sirve los archivos estáticos con rutas relativas a `__dirname`, así que
   funciona igual dentro del contenedor (`/app/src/uploads`) y en local
   (`tecprendimientoAPI/src/uploads`).
+
+## Documentación relacionada
+
+- [BACKUPS.md](BACKUPS.md): cómo se respaldan la base de datos y las fotos, en
+  el VPS y en local, y cómo restaurarlas.
+- [DEPLOY.md](DEPLOY.md): despliegue de la versión nueva sin duplicar el stack.
