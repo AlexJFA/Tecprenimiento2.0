@@ -468,6 +468,11 @@ Example usage:
                   <div class="text-danger small">
                     Escribe una URL válida (http/https).
                   </div>
+                  } @if (isDuplicateUrl(createForm, $index)) {
+                  <div class="text-danger small">
+                    Este enlace está repetido. Cambia la URL o elimina uno de los
+                    enlaces para poder guardar.
+                  </div>
                   }
                 </div>
                 <div class="col-12 col-sm-2 d-flex gap-1 linkActions">
@@ -881,6 +886,11 @@ Example usage:
                   customLinksOf(updateForm).at($index).get('url')?.touched) {
                   <div class="text-danger small">
                     Escribe una URL válida (http/https).
+                  </div>
+                  } @if (isDuplicateUrl(updateForm, $index)) {
+                  <div class="text-danger small">
+                    Este enlace está repetido. Cambia la URL o elimina uno de los
+                    enlaces para poder guardar.
                   </div>
                   }
                 </div>

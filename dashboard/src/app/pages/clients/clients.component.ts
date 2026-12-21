@@ -36,6 +36,54 @@ function httpUrlValidator(control: AbstractControl): ValidationErrors | null {
   }
 }
 
+/**
+ * Normaliza una URL igual que el API (agrega https:// y usa la forma
+ * canónica de URL) para comparar enlaces repetidos.
+ */
+function normalizeUrlForCompare(value: any): string {
+  const text = `${value ?? ''}`.trim();
+
+  if (!text) {
+    return '';
+  }
+
+  const candidate = /^https?:\/\//i.test(text) ? text : `https://${text}`;
+
+  try {
+    return new URL(candidate).toString();
+  } catch {
+    return text.toLowerCase();
+  }
+}
+
+/** Marca el FormArray como inválido si hay dos enlaces con la misma URL. */
+function uniqueUrlsValidator(control: AbstractControl): ValidationErrors | null {
+  const array = control as FormArray;
+
+  if (!array?.controls) {
+    return null;
+  }
+
+  const seen = new Set<string>();
+  let hasDuplicate = false;
+
+  for (const group of array.controls) {
+    const url = normalizeUrlForCompare(group.get('url')?.value);
+
+    if (!url) {
+      continue;
+    }
+
+    if (seen.has(url)) {
+      hasDuplicate = true;
+    } else {
+      seen.add(url);
+    }
+  }
+
+  return hasDuplicate ? { duplicateUrl: true } : null;
+}
+
 @Component({
   selector: 'app-clients',
   standalone: true,
@@ -80,7 +128,7 @@ export class ClientsComponent implements OnInit {
     map: new FormControl(''),
     myfile: new FormControl(''),
     userName: new FormControl(''),
-    customLinks: new FormArray([]),
+    customLinks: new FormArray([], uniqueUrlsValidator),
   });
 
   public updateForm: FormGroup = new FormGroup({
@@ -107,7 +155,7 @@ export class ClientsComponent implements OnInit {
     map: new FormControl(''),
     myfile: new FormControl(''),
     userName: new FormControl(''),
-    customLinks: new FormArray([]),
+    customLinks: new FormArray([], uniqueUrlsValidator),
   });
 
   public deleteForm: FormGroup = new FormGroup({
@@ -405,6 +453,24 @@ export class ClientsComponent implements OnInit {
 
       titleInput?.focus({ preventScroll: true });
     }, 50);
+  }
+
+  /**
+   * Indica si la URL de una fila está repetida en otro enlace del formulario.
+   */
+  isDuplicateUrl(form: FormGroup, index: number): boolean {
+    const array = this.customLinksOf(form);
+    const url = normalizeUrlForCompare(array.at(index)?.get('url')?.value);
+
+    if (!url) {
+      return false;
+    }
+
+    return array.controls.some(
+      (group, otherIndex) =>
+        otherIndex !== index &&
+        normalizeUrlForCompare(group.get('url')?.value) === url
+    );
   }
 
   /** Quita una fila de enlace. */
