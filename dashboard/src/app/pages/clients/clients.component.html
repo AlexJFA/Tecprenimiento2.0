@@ -413,21 +413,21 @@ Example usage:
               <button
                 type="button"
                 class="btn btn-secondary btn-sm"
-                (click)="addCustomLink(createForm)"
-                [disabled]="customLinksOf(createForm).length >= 5"
+                (click)="addCustomLink(createForm, 'addClientModal')"
+                [disabled]="customLinksOf(createForm).length >= maxCustomLinks"
               >
                 + Agregar enlace
               </button>
             </div>
             <small class="text-muted d-block mb-2">
-              Máximo 5 enlaces. El título es obligatorio; la descripción es
+              Máximo 15 enlaces. El título es obligatorio; la descripción es
               opcional.
             </small>
 
             <div formArrayName="customLinks">
               @for (link of customLinksOf(createForm).controls; track link) {
               <div
-                class="row g-2 align-items-end border rounded p-2 my-2"
+                class="row g-2 align-items-end border rounded p-2 my-2 linkRow"
                 [formGroupName]="$index"
               >
                 <div class="col-12 col-sm-3">
@@ -827,21 +827,21 @@ Example usage:
               <button
                 type="button"
                 class="btn btn-secondary btn-sm"
-                (click)="addCustomLink(updateForm)"
-                [disabled]="customLinksOf(updateForm).length >= 5"
+                (click)="addCustomLink(updateForm, 'updateClientModal')"
+                [disabled]="customLinksOf(updateForm).length >= maxCustomLinks"
               >
                 + Agregar enlace
               </button>
             </div>
             <small class="text-muted d-block mb-2">
-              Máximo 5 enlaces. El título es obligatorio; la descripción es
+              Máximo 15 enlaces. El título es obligatorio; la descripción es
               opcional.
             </small>
 
             <div formArrayName="customLinks">
               @for (link of customLinksOf(updateForm).controls; track link) {
               <div
-                class="row g-2 align-items-end border rounded p-2 my-2"
+                class="row g-2 align-items-end border rounded p-2 my-2 linkRow"
                 [formGroupName]="$index"
               >
                 <div class="col-12 col-sm-3">

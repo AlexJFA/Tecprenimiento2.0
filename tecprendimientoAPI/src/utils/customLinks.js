@@ -11,7 +11,7 @@
  * @param {*} value - Valor recibido en el body.
  * @returns {Array<{title: string, description: string|null, url: string}>|null}
  */
-const MAX_LINKS = 5;
+const MAX_LINKS = 15;
 const MAX_TITLE = 40;
 const MAX_DESCRIPTION = 80;
 const MAX_URL = 2048;

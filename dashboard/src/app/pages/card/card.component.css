@@ -62,10 +62,40 @@
 
 .customLinkBtn {
   font-size: 1.3rem;
+  font-weight: 400;
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+  text-decoration: none;
 }
 
 .customLinkBtn i {
   font-size: x-large;
+}
+
+/* Los estilos globales aplican la fuente Abel a todo elemento; se fuerza la
+   herencia para que el texto use la misma fuente de la tarjeta que los demas
+   botones. */
+.customLinkContent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: inherit;
+  font-weight: 400;
+  line-height: inherit;
+}
+
+.customLinkTitle {
+  font-family: inherit;
+  font-size: 1.3rem;
+  font-weight: 400;
+  line-height: inherit;
+}
+
+.customLinkDescription {
+  font-family: inherit;
+  font-size: 0.875em;
+  font-weight: 400;
+  opacity: 0.75;
 }
 
 .boxShadowHover {

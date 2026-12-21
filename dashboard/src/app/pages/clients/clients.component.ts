@@ -372,13 +372,39 @@ export class ClientsComponent implements OnInit {
     return form.get('customLinks') as FormArray;
   }
 
-  /** Agrega una fila de enlace (máximo 5). */
-  addCustomLink(form: FormGroup) {
-    if (this.customLinksOf(form).length >= 5) {
+  /** Máximo de enlaces personalizados por cliente (igual que el API). */
+  public readonly maxCustomLinks = 15;
+
+  /**
+   * Agrega una fila de enlace (máximo 15) y la desplaza a la vista para que
+   * se note de inmediato, sin tener que hacer scroll manual.
+   *
+   * @param form - Formulario de crear o editar cliente.
+   * @param modalId - Id del modal que contiene el formulario.
+   */
+  addCustomLink(form: FormGroup, modalId: string) {
+    const links = this.customLinksOf(form);
+
+    if (links.length >= this.maxCustomLinks) {
       return;
     }
 
-    this.customLinksOf(form).push(this.newCustomLink());
+    links.push(this.newCustomLink());
+
+    // Espera a que Angular pinte la nueva fila antes de hacer scroll/focus.
+    setTimeout(() => {
+      const modal = document.getElementById(modalId);
+      const rows = modal?.querySelectorAll('.linkRow');
+      const lastRow = rows?.[rows.length - 1] as HTMLElement | undefined;
+
+      lastRow?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+      const titleInput = lastRow?.querySelector(
+        'input[formcontrolname="title"]'
+      ) as HTMLInputElement | null;
+
+      titleInput?.focus({ preventScroll: true });
+    }, 50);
   }
 
   /** Quita una fila de enlace. */
